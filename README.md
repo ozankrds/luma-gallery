@@ -1,0 +1,200 @@
+# Luma Gallery
+
+A private photo gallery built for an Azure + Google Cloud architecture assignment. Users upload photographs, browse generated thumbnails, rename photos and delete them. Photo records belong to the signed-in user.
+
+**Current milestone: working local application and Google Cloud adapters. Cloud resources have not been provisioned. Terraform, OIDC deployment workflows and cloud verification are the next milestone. This repository is not yet a completed assignment submission.**
+
+## Run locally on Windows
+
+Prerequisites: Python 3.13, Node.js 22.12+ (or a newer supported LTS), npm, Git.
+
+From the repository root:
+
+```powershell
+python -m venv .venv
+./.venv/Scripts/python.exe -m pip install -r backend/requirements-dev.txt -r worker/requirements.txt
+npm.cmd --prefix frontend ci
+```
+
+Open two terminals in the repository root:
+
+```powershell
+# Terminal 1
+./scripts/dev-api.ps1
+```
+
+```powershell
+# Terminal 2
+./scripts/dev-web.ps1
+```
+
+Visit **http://localhost:5173**. The local API documentation is at http://127.0.0.1:8000/docs.
+
+If PowerShell blocks scripts, run the underlying commands in your terminal:
+
+```powershell
+# Terminal 1
+$env:APP_ENV = 'local'
+$env:LOCAL_DATA_DIR = Join-Path (Get-Location) '.local'
+./.venv/Scripts/python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload --reload-dir backend --reload-dir worker
+```
+
+```powershell
+# Terminal 2
+npm.cmd --prefix frontend run dev
+```
+
+Linux/macOS equivalent:
+
+```bash
+python3.13 -m venv .venv
+.venv/bin/python -m pip install -r backend/requirements-dev.txt -r worker/requirements.txt
+npm --prefix frontend ci
+APP_ENV=local LOCAL_DATA_DIR=.local .venv/bin/python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+# In a second terminal:
+npm --prefix frontend run dev
+```
+
+Local mode uses one demonstration user, SQLite in `.local/gallery.db`, files in `.local/files`, and an in-process background task. Restarting the server preserves photos. **Local mode does not demonstrate Entra authentication, a cloud database, or a real event trigger.** The cloud configuration enables those separately. Do not expose local mode to the Internet.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    User[Browser]
+    subgraph Azure
+      Web[Static Web Apps · React]
+      Entra[Microsoft Entra ID]
+    end
+    subgraph Google Cloud
+      API[Cloud Run · FastAPI]
+      DB[(Firestore · photo records)]
+      Originals[(Private originals bucket)]
+      Events[Eventarc · object finalized]
+      Worker[Cloud Run function · Pillow]
+      Thumbs[(Private thumbnails bucket)]
+      Secrets[Secret Manager · GA4 API secret]
+    end
+    GA[Google Analytics 4]
+    User --> Web
+    Web -->|Sign in · authorization code + PKCE| Entra
+    Web -->|Entra access token| API
+    API -->|Validate JWT signature, issuer, audience and scope| Entra
+    API --> DB
+    API -->|Issue signed upload and read URLs| Web
+    Web -->|Signed upload| Originals
+    Originals --> Events --> Worker
+    Worker --> Originals
+    Worker --> Thumbs
+    Worker --> DB
+    Worker --> Secrets
+    Worker -.->|Optional aggregate processing event| GA
+    Web -->|Consented upload_photo event| GA
+```
+
+The Azure-hosted interface calls the Google Cloud API and uploads to its private storage. Azure supplies static hosting and Microsoft identity; Google Cloud supplies the data and event processing services. There is no AWS dependency.
+
+## Project structure
+
+```text
+frontend/                  React/Vite interface, MSAL sign-in and GA4
+backend/app/               FastAPI, Entra JWT validation, SQLite/Firestore adapters
+backend/tests/             Upload, persistence, authorization and event-handler tests
+backend/Dockerfile         API container (build from the repository root)
+worker/                    Storage-event Cloud Run function and shared image processing
+infra/bootstrap/           Reserved for budget, remote state and OIDC bootstrap Terraform
+infra/azure/               Reserved for Azure Terraform
+infra/gcp/                 Reserved for Google Cloud Terraform
+.github/workflows/         Application checks; cloud plan/deploy workflows still pending
+scripts/                   Local development commands
+docs/                      Cloud setup sequence, security decisions and demo checklist
+```
+
+## Features and limits
+
+- Upload JPEG, PNG and WebP images, up to **5 MiB** and **24 megapixels**.
+- Preview status changes from pending to ready, or displays a failure.
+- Generated previews are JPEG, at most 960 × 960, with embedded metadata removed. Originals retain their original metadata.
+- Search, sort, rename, open the original and delete photos.
+- A gallery is intended for at most 100 active photos per user. The limit is a best-effort application check, not a concurrency-safe billing quota.
+- Cloud API authorization uses tenant-specific Entra **v2 access tokens**, delegated `Photos.ReadWrite`, and the approved SPA client. ID tokens are rejected by audience/scope checks.
+- Signed image links expire after ten minutes. Anyone holding a valid signed URL can use it until it expires; never publish these links.
+- GA4 loads only after the visitor permits analytics. `upload_photo` includes file type and a size category, without photo titles, filenames, account identifiers or image data.
+
+## API
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/health` | Public process health and runtime mode |
+| GET | `/api/photos` | Current user's gallery and temporary image links |
+| POST | `/api/photos` | Reserve a record and obtain an upload URL |
+| PATCH | `/api/photos/{id}` | Rename an owned photo |
+| DELETE | `/api/photos/{id}` | Tombstone the record and remove its files |
+
+Local-only `/api/local/uploads/{id}` and `/api/local/files/{id}` replace signed Cloud Storage requests. These routes are not registered in cloud mode. All gallery routes in cloud mode require a bearer access token. Cloud Run's endpoint must be reachable by browsers; application-level Entra validation protects the API. The event function remains private to its Eventarc identity.
+
+## Checks
+
+```powershell
+./.venv/Scripts/python.exe -m pytest -q
+./.venv/Scripts/python.exe -m ruff check backend worker
+npm.cmd --prefix frontend run build
+```
+
+GitHub Actions runs the application checks on pull requests and pushes to `main`. A production frontend build deliberately requires Entra/API configuration and will display a configuration error if these are absent. A successful compile is not evidence of a working cloud deployment.
+
+## Cloud setup and deployment
+
+Follow [the cloud setup sequence](docs/cloud-setup.md). The first step is account access and **USD 5 budget alerts on both providers**, before application infrastructure. Infrastructure will be created with Terraform, including Entra registrations where permissions allow it. Bootstrap state is migrated to a remote backend before regular plans and deployments.
+
+Container build, after Docker is installed:
+
+```powershell
+docker build -f backend/Dockerfile -t luma-gallery-api .
+```
+
+Do not run `gcloud run deploy`, create storage buckets in the console, or manually create app resources as an alternative to Terraform. Those commands would create infrastructure outside the required IaC workflow.
+
+## Cost estimate and actual costs
+
+Planning allowance: **USD 0–5 for a short, low-traffic classroom demo**, subject to region, credits, free-tier eligibility and actual usage. This is a target, not a measured bill or guarantee. No paid resources have been created by this milestone.
+
+| Item | Planned cost control |
+|---|---|
+| Azure Static Web Apps | Free plan, provider hostname; no paid domain |
+| Cloud Run API/function | Minimum instances 0; small instance sizes; maximum instances 2 |
+| Firestore | Small Standard database; one free-quota eligible database; bounded gallery size |
+| Cloud Storage | Small images; short lifecycle; separate private buckets; no public ACLs |
+| Eventarc/Pub/Sub | Low event volume; source bucket only |
+| Cloud Build/Artifact Registry | Infrequent builds; clean up old images and function sources |
+| Secrets/remote state/logging | Few secret versions; minimal state operations; review retained logs |
+
+Free compute does not mean free storage, network transfer or builds. [Azure hosting plans](https://learn.microsoft.com/en-us/azure/static-web-apps/plans), [Cloud Run pricing](https://cloud.google.com/run/pricing), [Firestore pricing](https://cloud.google.com/firestore/pricing), [Storage pricing](https://cloud.google.com/storage/pricing), and [Eventarc pricing](https://cloud.google.com/eventarc/pricing) are the sources to use when selecting regions.
+
+**Actual cost screenshot: pending deployment and billing data.** Add an authentic screenshot from each provider after the demo; do not substitute an estimate. Budget alerts notify; they are not an immediate spending cap. Destroy the app stacks after recording, then deliberately clean up bootstrap storage and retained artifacts once no state is needed.
+
+## Manual resources and bootstrap exceptions
+
+No cloud resources have been created yet. The intended unavoidable manual steps are provider account/subscription creation, billing/student-credit activation, access grants by the tenant administrator, and GA4 property/web stream/API-secret creation if GA4 is kept outside Terraform. Each actual exception, its reason and date must be recorded here during deployment. Budget/state/OIDC infrastructure will have Terraform definitions; the first local bootstrap state must be migrated to remote storage.
+
+## Submission evidence
+
+- [ ] Terraform for both clouds, budget alerts and remote state verified.
+- [ ] Entra sign-in and backend rejection of invalid tokens shown.
+- [ ] Firestore persistence and per-user ownership shown.
+- [ ] Real Storage → Eventarc → function → thumbnail flow shown.
+- [ ] Private buckets and secrets-vault access shown.
+- [ ] GA4 `upload_photo` visible in real-time/DebugView.
+- [ ] PR plan and merge deployment runs linked.
+- [ ] Actual cost screenshots attached.
+- [ ] Demo video link added (maximum ten minutes).
+- [ ] Contributions filled in.
+- [ ] Environment destroyed after recording.
+
+**Demo video:** not recorded yet. Use [the demo checklist](docs/demo-checklist.md).
+
+| Member | Contribution |
+|---|---|
+| Ozan | To be filled with actual implementation, cloud setup, testing and recording contributions |
+
+See [security and operational notes](docs/security.md) for limitations and planned controls.

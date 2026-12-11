@@ -1,0 +1,19 @@
+# Demo recording checklist
+
+Target 9 minutes, maximum 10. Complete cloud deployment and record real behavior before checking these off.
+
+| Time | Show |
+|---|---|
+| 0:00–0:50 | Purpose: private gallery. README architecture diagram; Azure frontend and Google Cloud API/data/event processing. |
+| 0:50–1:40 | Deployed URL, Microsoft sign-in, private gallery. No local-development banner. |
+| 1:40–3:10 | Upload an image; pending/ready status and thumbnail. Show Firestore record and function invocation from the Storage event. |
+| 3:10–4:20 | Rename, reload to demonstrate persistence, open original. Show unsigned bucket access denied. |
+| 4:20–5:00 | Allow analytics and upload a second image; show `upload_photo` in GA4 real-time or DebugView. |
+| 5:00–6:20 | Terraform stacks, remote state, budget resources, private bucket and runtime IAM definitions. |
+| 6:20–7:30 | Actual PR plan and main deployment runs; OIDC permissions and trust. |
+| 7:30–8:05 | Secret Manager secret name and worker reference, without revealing its payload. |
+| 8:05–9:00 | Actual Azure and Google costs, budget alerts, contribution table, limitations and intended cleanup. |
+
+Prepare the tabs, pipeline links and a non-sensitive test image before recording. GA4 can take time to display events, so test it in advance. Do not show tokens, secret payloads, Terraform state content or private account information.
+
+After recording, add the instructor-accessible video URL and real cost screenshots to the README. Destroy the application infrastructure after the recording, then handle retained artifacts and state deliberately.

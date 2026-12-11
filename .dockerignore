@@ -1,0 +1,10 @@
+.git
+.venv
+.local
+**/.env*
+**/node_modules
+**/dist
+**/__pycache__
+**/.pytest_cache
+**/*.tfstate*
+**/*.tfvars
