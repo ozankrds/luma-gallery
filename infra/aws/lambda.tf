@@ -1,9 +1,10 @@
 # A durable HTTPS origin while CloudFront creation is blocked by new-account verification.
 # Built React files stay in private S3; Lambda reads them using its narrowly scoped execution role.
 data "archive_file" "frontend_server" {
-  type        = "zip"
-  source_file = "${path.module}/../../hosting/handler.py"
-  output_path = "${path.module}/.build/frontend-server.zip"
+  type             = "zip"
+  source_file      = "${path.module}/../../hosting/handler.py"
+  output_file_mode = "0644"
+  output_path      = "${path.module}/.build/frontend-server.zip"
 }
 
 resource "aws_iam_role" "frontend" {

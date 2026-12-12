@@ -2,7 +2,7 @@
 
 A private photo gallery built for an AWS + Google Cloud architecture assignment. Users upload photographs, browse generated thumbnails, rename photos and delete them. Photo records belong to the signed-in user.
 
-**Current milestone: AWS HTTPS hosting and Google's Firestore, private photo buckets and upload-event thumbnail function are deployed. A real generated upload produced a JPEG thumbnail and updated Firestore; unsigned photo reads were denied and the fixture was removed. Both budget alerts and private remote state are verified. GitHub OIDC trust is deployed; PR-plan/main-deployment verification is in progress. Entra configuration, the protected HTTP API, GA4 and the demo recording remain pending. This repository is not yet a completed assignment submission.**
+**Current milestone: AWS HTTPS hosting and Google's Firestore, private photo buckets and upload-event thumbnail function are deployed. A real generated upload produced a JPEG thumbnail and updated Firestore; unsigned photo reads were denied and the fixture was removed. Both budget alerts, private remote state and the GitHub OIDC PR-plan/merge-deployment flow are verified. Entra configuration, the protected HTTP API, GA4 and the demo recording remain pending. This repository is not yet a completed assignment submission.**
 
 Staged website: [Luma Gallery on AWS](https://xt2vqbmc46y255bgyblmasez7m0nssde.lambda-url.eu-central-1.on.aws/). The interface is hosted, but sign-in remains disabled until the required real Entra identifiers and Google API URL are configured. It does not expose a cloud development bypass.
 
@@ -190,6 +190,8 @@ The dedicated Google project `luma-gallery-ozankrds-2026`, its project-scoped TR
 
 Application state uses separate `luma/application/aws` and `luma/application/gcp` prefixes; federation state uses `luma/bootstrap/federation`. AWS hosting was verified with HTTPS 200 and unsigned S3 access denied (403). On 2026-12-12 a generated 1400 × 1000 PNG uploaded to private Google storage triggered the deployed function, produced a 960 × 686 JPEG without EXIF and changed its Firestore record to `ready`. Both photo buckets rejected unsigned reads. The generated objects and record were cleaned up afterward. This verifies storage/event/database behavior, not Entra authentication or the browser upload flow.
 
+Pipeline evidence: [PR #1](https://github.com/ozankrds/luma-gallery/pull/1), its [successful OIDC Terraform plans](https://github.com/ozankrds/luma-gallery/actions/runs/49025463104), and the [successful deployment triggered by its merge](https://github.com/ozankrds/luma-gallery/actions/runs/49025702641). The jobs authenticated to both clouds without stored cloud keys. The API stage was explicitly deferred because Entra IDs are not configured; repeat the complete flow after Entra and GA4 setup. The production API container has also built successfully in Cloud Build and is stored by immutable digest in the private registry.
+
 The following initial account-access steps were performed manually before Terraform authentication was available:
 
 | Date | Manual step | Justification |
@@ -203,13 +205,13 @@ Provider account creation, billing/student-credit activation and tenant administ
 
 ## Submission evidence
 
-- [ ] Terraform for both clouds, budget alerts and remote state verified.
+- [x] Terraform-managed AWS/Google foundation, budget alerts and remote state verified.
 - [ ] Entra sign-in and backend rejection of invalid tokens shown.
 - [ ] Firestore persistence and per-user ownership shown.
-- [ ] Real Storage → Eventarc → function → thumbnail flow shown.
+- [x] Real Storage → Eventarc → function → thumbnail flow verified with generated fixture; record the browser flow after sign-in setup.
 - [ ] Private buckets and secrets-vault access shown.
 - [ ] GA4 `upload_photo` visible in real-time/DebugView.
-- [ ] PR plan and merge deployment runs linked.
+- [x] OIDC PR plan and merge deployment runs linked; full API/GA4 pipeline demonstration remains pending.
 - [ ] Actual cost screenshots attached.
 - [ ] Demo video link added (maximum ten minutes).
 - [ ] Contributions filled in.

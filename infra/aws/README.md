@@ -19,3 +19,5 @@ The endpoint initially has no website files. Build React with its real public En
 The account currently has a 10-execution Lambda concurrency limit. AWS requires a minimum 10-execution unreserved pool, so this function cannot reserve a smaller concurrency limit. At 128 MiB and a five-second timeout, small assignment traffic should remain inexpensive, but budgets are alerts rather than hard spending caps. Check the actual endpoint, asset responses, security headers and private S3 denial after deployment.
 
 On provider updates, generate signed hashes for both Windows AMD64 and Linux AMD64 with `terraform providers lock -platform=windows_amd64 -platform=linux_amd64` and commit the lockfile.
+
+The Lambda ZIP explicitly uses file mode `0644` so Windows and Linux do not produce different package checksums solely because of file permissions. Application deployment remains in GitHub Actions; local bootstrap plans should agree with its package hash.

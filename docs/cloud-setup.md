@@ -1,6 +1,6 @@
 # Cloud setup: the next milestone
 
-AWS HTTPS hosting, Google Firestore/private storage and the real upload-event function are deployed. Both budget/bootstrap stacks were verified on 2026-12-12 and migrated to private versioned GCS remote state. GitHub OIDC trust is deployed; PR/main verification is in progress. A generated private upload successfully produced a thumbnail and updated Firestore. Entra, the protected HTTP API, GA4 and the complete browser demo remain pending. The detailed steps below explain dependencies, not a claim that every remaining step is complete. Do not put passwords, service-account JSON keys or access tokens in this repository or chat.
+AWS HTTPS hosting, Google Firestore/private storage and the real upload-event function are deployed. Both budget/bootstrap stacks were verified on 2026-12-12 and migrated to private versioned GCS remote state. GitHub OIDC PR planning and deployment on merge to main both passed; their actual runs are linked in README. A generated private upload successfully produced a thumbnail and updated Firestore. The production API image built successfully, ready for the required real identity configuration. Entra, the protected HTTP API, GA4 and the complete browser demo remain pending. The detailed steps below explain dependencies, not a claim that every remaining step is complete. Do not put passwords, service-account JSON keys or access tokens in this repository or chat.
 
 ## 1. Check account access and set budgets
 
