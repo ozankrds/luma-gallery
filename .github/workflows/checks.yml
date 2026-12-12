@@ -47,14 +47,20 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        stack: [aws, gcp]
+        include:
+          - stack: aws-budget
+            directory: infra/bootstrap/aws
+          - stack: gcp-bootstrap
+            directory: infra/bootstrap/gcp
+          - stack: aws-frontend
+            directory: infra/aws
     steps:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: '1.17.3'
-      - run: terraform -chdir=infra/bootstrap/${{ matrix.stack }} fmt -check
-      - run: terraform -chdir=infra/bootstrap/${{ matrix.stack }} init -backend=false -input=false -lockfile=readonly
+      - run: terraform -chdir=${{ matrix.directory }} fmt -check
+      - run: terraform -chdir=${{ matrix.directory }} init -backend=false -input=false -lockfile=readonly
       - name: Verify the provider lockfile is unchanged
-        run: git diff --exit-code -- infra/bootstrap/${{ matrix.stack }}/.terraform.lock.hcl
-      - run: terraform -chdir=infra/bootstrap/${{ matrix.stack }} validate
+        run: git diff --exit-code -- ${{ matrix.directory }}/.terraform.lock.hcl
+      - run: terraform -chdir=${{ matrix.directory }} validate

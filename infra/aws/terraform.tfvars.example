@@ -1,0 +1,4 @@
+expected_account_id = "123456789012"
+aws_region          = "eu-central-1"
+# For local development; omit/set null when using GitHub OIDC credentials.
+aws_profile = "luma-terraform"

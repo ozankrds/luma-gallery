@@ -2,7 +2,7 @@
 
 A private photo gallery built for an AWS + Google Cloud architecture assignment. Users upload photographs, browse generated thumbnails, rename photos and delete them. Photo records belong to the signed-in user.
 
-**Current milestone: working local application, Google Cloud adapters and a deployed AWS budget created with Terraform. The USD 5 monthly budget and all three email subscriptions were verified in AWS on 2026-12-12. Application hosting has not been provisioned. Remaining Terraform, OIDC deployment workflows and cloud verification are the next milestone. This repository is not yet a completed assignment submission.**
+**Current milestone: working local application, deployed budget alerts on AWS and Google Cloud, a dedicated Google project, and private versioned remote Terraform state. AWS has a USD 5 account budget; Google has a conservative TRY 100 budget scoped to Luma in its billing currency. Both bootstrap states are in separate prefixes in the private GCS backend and post-migration plans report no changes. Application hosting and OIDC deployment workflows are in progress. Microsoft Entra and GA4 configuration and the working demo still need completion. This repository is not yet a completed assignment submission.**
 
 ## Run locally on Windows
 
@@ -105,7 +105,7 @@ backend/tests/             Upload, persistence, authorization and event-handler 
 backend/Dockerfile         API container (build from the repository root)
 worker/                    Storage-event Cloud Run function and shared image processing
 infra/bootstrap/aws/       First AWS budget stack; temporary bootstrap state then remote migration
-infra/aws/                 Reserved for S3 and CloudFront Terraform
+infra/aws/                 Private S3 and HTTPS CloudFront website infrastructure
 infra/gcp/                 Reserved for Google Cloud Terraform
 infra/identity/            Reserved for required Entra registrations (Microsoft Graph)
 .github/workflows/         Application checks; cloud plan/deploy workflows still pending
@@ -162,7 +162,7 @@ Do not run `gcloud run deploy`, create storage buckets in the console, or manual
 
 ## Cost estimate and actual costs
 
-Planning allowance: **USD 0–5 for a short, low-traffic classroom demo**, subject to region, credits, free-tier eligibility and actual usage. This is a target, not a measured bill or guarantee. No paid resources have been created by this milestone.
+Planning allowance: **USD 0–5 for a short, low-traffic classroom demo**, subject to region, credits, free-tier eligibility and actual usage. This is a target, not a measured bill or guarantee. Budget alerts and small private state storage are active; actual cost screenshots are still pending billing data and the running application.
 
 | Item | Planned cost control |
 |---|---|
@@ -180,7 +180,9 @@ Free compute does not mean free storage, network transfer or builds. [CloudFront
 
 ## Manual resources and bootstrap exceptions
 
-The `luma-gallery-monthly` AWS budget was created with Terraform on 2026-12-12: USD 5 per month, actual-cost notifications above 80% and 100%, and a forecast notification above 100%. AWS API reads confirmed the amount, thresholds and chosen email recipient. It covers the whole account and excludes credits/refunds from its underlying cost measure. Application hosting and the Google Cloud budget are still pending. No alert email address or account credentials are committed.
+The `luma-gallery-monthly` AWS budget was created with Terraform on 2026-12-12: USD 5 per month, actual-cost notifications above 80% and 100%, and a forecast notification above 100%. AWS API reads confirmed the amount, thresholds and chosen email recipient. It covers the whole account and excludes credits/refunds from its underlying cost measure.
+
+The dedicated Google project `luma-gallery-ozankrds-2026`, its project-scoped TRY 100 budget, selected email notification channel and private versioned state bucket were also created with Terraform. Google billing uses TRY, so the warning level is deliberately conservative. The initial ADC quota warning was resolved by selecting this project. Both bootstrap states were migrated to GCS and verified with no-change plans. No alert email address, credentials, state or plan files are committed.
 
 The following initial account-access steps were performed manually before Terraform authentication was available:
 
@@ -188,8 +190,9 @@ The following initial account-access steps were performed manually before Terraf
 |---|---|---|
 | 2026-12-12 | Root-account MFA setup by the account owner | Secures the initial owner login; the owner enrolls and retains the authenticator secret privately. |
 | 2026-12-12 | Create `luma-bootstrap`, assign its initial setup permissions and complete first sign-in/password reset | Provides the non-root identity needed to authenticate the first Terraform bootstrap. Its broad setup permissions must be removed or narrowed after deployment roles are ready; console credentials are never committed or managed in Terraform state. |
+| 2026-12-12 | With the owner's explicit approval, disable billing on an unused existing Google project to free one billing-link quota slot | The billing account refused a sixth project link. The unused project and its data were retained; only its billing association was removed. The new Luma project and its billing link are managed by Terraform. |
 
-Provider account creation, billing/student-credit activation and tenant administrator grants are manual prerequisites. GA4 property/web stream/API-secret creation and secret payload initialization may also require manual setup; record them when actually performed. Budget/state/OIDC resources will have Terraform definitions. The budget's initial ignored local bootstrap state must be migrated to remote storage once that storage exists; this migration has not happened yet. Account and application state remain separate from console passwords and MFA enrollment secrets.
+Provider account creation, billing/student-credit activation and tenant administrator grants are manual prerequisites. GA4 property/web stream/API-secret creation and secret payload initialization may also require manual setup; record them when actually performed. Budget and state resources have Terraform definitions; OIDC trust is next. Bootstrap initially used ignored local state only until its private backend existed; both bootstrap states have now been migrated. Account and application state remain separate from console passwords and MFA enrollment secrets.
 
 ## Submission evidence
 
