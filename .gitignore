@@ -20,3 +20,5 @@ service-account*.json
 coverage/
 infra/bootstrap/aws/backend.tf
 infra/bootstrap/aws/backend.hcl
+infra/bootstrap/gcp/backend.tf
+infra/bootstrap/gcp/backend.hcl

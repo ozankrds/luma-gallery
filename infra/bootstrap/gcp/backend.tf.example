@@ -1,0 +1,4 @@
+# Activate after the state bucket has been created, then migrate existing state.
+terraform {
+  backend "gcs" {}
+}

@@ -43,15 +43,18 @@ jobs:
       - run: npm run build
 
   terraform:
-    name: AWS budget Terraform validation
+    name: Terraform bootstrap validation (${{ matrix.stack }})
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        stack: [aws, gcp]
     steps:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: '1.17.3'
-      - run: terraform -chdir=infra/bootstrap/aws fmt -check
-      - run: terraform -chdir=infra/bootstrap/aws init -backend=false -input=false -lockfile=readonly
+      - run: terraform -chdir=infra/bootstrap/${{ matrix.stack }} fmt -check
+      - run: terraform -chdir=infra/bootstrap/${{ matrix.stack }} init -backend=false -input=false -lockfile=readonly
       - name: Verify the provider lockfile is unchanged
-        run: git diff --exit-code -- infra/bootstrap/aws/.terraform.lock.hcl
-      - run: terraform -chdir=infra/bootstrap/aws validate
+        run: git diff --exit-code -- infra/bootstrap/${{ matrix.stack }}/.terraform.lock.hcl
+      - run: terraform -chdir=infra/bootstrap/${{ matrix.stack }} validate
