@@ -1,6 +1,6 @@
 # Cloud setup: the next milestone
 
-The application runs locally now. Both budget/bootstrap stacks were applied and verified on 2026-12-12, and both states were migrated to the private versioned GCS backend with separate prefixes. Post-migration plans report no changes. This document defines the remaining deployment order; it is not a claim that the full cloud application is complete. We will execute the steps together using your account identifiers. Do not put passwords, service-account JSON keys or access tokens in this repository or chat.
+AWS HTTPS hosting, Google Firestore/private storage and the real upload-event function are deployed. Both budget/bootstrap stacks were verified on 2026-12-12 and migrated to private versioned GCS remote state. GitHub OIDC trust is deployed; PR/main verification is in progress. A generated private upload successfully produced a thumbnail and updated Firestore. Entra, the protected HTTP API, GA4 and the complete browser demo remain pending. The detailed steps below explain dependencies, not a claim that every remaining step is complete. Do not put passwords, service-account JSON keys or access tokens in this repository or chat.
 
 ## 1. Check account access and set budgets
 
@@ -18,7 +18,7 @@ Deployment status on 2026-12-12: AWS CloudShell reported account verification pe
 
 Before creating application resources, apply a small Terraform budget bootstrap for an AWS account budget and a Google billing-account/project budget equivalent to USD 5 in the account currency. Google budget notifications can use billing administrators/users; AWS uses a nominated notification email. Verify delivery recipients. Budgets are alerts, not hard caps. Account creation and billing activation remain manual prerequisites.
 
-**Information for the next guided step:** which AWS access method is available, whether Google Cloud billing/credits are active, and whether Entra app registration is allowed. The AWS and Google Cloud accounts already exist. Public AWS account/project/tenant IDs can be collected later when writing Terraform variables.
+**Remaining guided setup:** obtain access to the required Entra tenant/app registrations, then configure GA4. AWS/Google CLI authentication, budgets, billing and the dedicated project have already been configured. The API intentionally waits for real Entra identifiers before deployment.
 
 ## 2. Install and authenticate the CLIs
 
@@ -150,7 +150,7 @@ The last two settings enable an optional aggregate `thumbnail_generated` server 
 
 Set the public frontend build variables from `frontend/.env.example`, with `VITE_AUTH_MODE=entra`. No `VITE_` variable may contain a secret. GA4 measurement IDs, Entra application IDs and tenant IDs are public configuration. Build-time variables require a rebuild after any change.
 
-The cloud CI/CD workflow will run Terraform format/validation and remote-state plans on PRs, then build/deploy on main. AWS uses GitHub OIDC roles; Google Cloud uses GitHub OIDC through Workload Identity Federation. The current `checks.yml` tests application code and statically validates the AWS budget stack; authenticated plans and deployment workflows must be added before submission.
+The cloud CI/CD workflow calls application checks/static validation, runs remote-state application plans on trusted same-repository PRs, and deploys on main. AWS uses GitHub OIDC roles; Google Cloud uses Workload Identity Federation. See `infra/bootstrap/federation/README.md` for trust restrictions and public repository variables. Until Entra IDs are configured, the job explicitly defers API deployment and keeps browser sign-in disabled. Demonstrate a full PR/main cycle with the completed application before submission.
 
 ## 7. Verify the actual cloud behavior
 
