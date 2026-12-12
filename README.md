@@ -1,6 +1,6 @@
 # Luma Gallery
 
-A private photo gallery built for an Azure + Google Cloud architecture assignment. Users upload photographs, browse generated thumbnails, rename photos and delete them. Photo records belong to the signed-in user.
+A private photo gallery built for an AWS + Google Cloud architecture assignment. Users upload photographs, browse generated thumbnails, rename photos and delete them. Photo records belong to the signed-in user.
 
 **Current milestone: working local application and Google Cloud adapters. Cloud resources have not been provisioned. Terraform, OIDC deployment workflows and cloud verification are the next milestone. This repository is not yet a completed assignment submission.**
 
@@ -62,10 +62,12 @@ Local mode uses one demonstration user, SQLite in `.local/gallery.db`, files in 
 ```mermaid
 flowchart LR
     User[Browser]
-    subgraph Azure
-      Web[Static Web Apps · React]
-      Entra[Microsoft Entra ID]
+    subgraph AWS
+      Web[CloudFront · React frontend]
+      Site[(Private S3 frontend bucket)]
+      Web -->|Origin Access Control| Site
     end
+    Entra[Microsoft Entra ID · required sign-in provider]
     subgraph Google Cloud
       API[Cloud Run · FastAPI]
       DB[(Firestore · photo records)]
@@ -92,7 +94,7 @@ flowchart LR
     Web -->|Consented upload_photo event| GA
 ```
 
-The Azure-hosted interface calls the Google Cloud API and uploads to its private storage. Azure supplies static hosting and Microsoft identity; Google Cloud supplies the data and event processing services. There is no AWS dependency.
+The AWS-hosted interface calls the Google Cloud API and uploads to its private storage. AWS supplies static hosting through CloudFront and a private S3 origin; Google Cloud supplies the API, data and event processing services. Microsoft Entra ID remains the identity provider because the assignment explicitly requires it. No application hosting, storage or deployment resources run on Azure.
 
 ## Project structure
 
@@ -103,8 +105,9 @@ backend/tests/             Upload, persistence, authorization and event-handler 
 backend/Dockerfile         API container (build from the repository root)
 worker/                    Storage-event Cloud Run function and shared image processing
 infra/bootstrap/           Reserved for budget, remote state and OIDC bootstrap Terraform
-infra/azure/               Reserved for Azure Terraform
+infra/aws/                 Reserved for S3 and CloudFront Terraform
 infra/gcp/                 Reserved for Google Cloud Terraform
+infra/identity/            Reserved for required Entra registrations (Microsoft Graph)
 .github/workflows/         Application checks; cloud plan/deploy workflows still pending
 scripts/                   Local development commands
 docs/                      Cloud setup sequence, security decisions and demo checklist
@@ -145,7 +148,7 @@ GitHub Actions runs the application checks on pull requests and pushes to `main`
 
 ## Cloud setup and deployment
 
-Follow [the cloud setup sequence](docs/cloud-setup.md). The first step is account access and **USD 5 budget alerts on both providers**, before application infrastructure. Infrastructure will be created with Terraform, including Entra registrations where permissions allow it. Bootstrap state is migrated to a remote backend before regular plans and deployments.
+Follow [the cloud setup sequence](docs/cloud-setup.md). The first step is account access and **USD 5 budget alerts on AWS and Google Cloud**, before application infrastructure. Infrastructure will be created with Terraform, including Entra registrations where permissions allow it. Bootstrap state is migrated to a remote backend before regular plans and deployments.
 
 Container build, after Docker is installed:
 
@@ -161,7 +164,7 @@ Planning allowance: **USD 0–5 for a short, low-traffic classroom demo**, subje
 
 | Item | Planned cost control |
 |---|---|
-| Azure Static Web Apps | Free plan, provider hostname; no paid domain |
+| S3 + CloudFront | Small private frontend bucket; provider hostname and certificate; verify applicable free allowances/credits; no paid domain |
 | Cloud Run API/function | Minimum instances 0; small instance sizes; maximum instances 2 |
 | Firestore | Small Standard database; one free-quota eligible database; bounded gallery size |
 | Cloud Storage | Small images; short lifecycle; separate private buckets; no public ACLs |
@@ -169,7 +172,7 @@ Planning allowance: **USD 0–5 for a short, low-traffic classroom demo**, subje
 | Cloud Build/Artifact Registry | Infrequent builds; clean up old images and function sources |
 | Secrets/remote state/logging | Few secret versions; minimal state operations; review retained logs |
 
-Free compute does not mean free storage, network transfer or builds. [Azure hosting plans](https://learn.microsoft.com/en-us/azure/static-web-apps/plans), [Cloud Run pricing](https://cloud.google.com/run/pricing), [Firestore pricing](https://cloud.google.com/firestore/pricing), [Storage pricing](https://cloud.google.com/storage/pricing), and [Eventarc pricing](https://cloud.google.com/eventarc/pricing) are the sources to use when selecting regions.
+Free compute does not mean free storage, network transfer or builds. [CloudFront pricing](https://aws.amazon.com/cloudfront/pricing/), [S3 pricing](https://aws.amazon.com/s3/pricing/), [Cloud Run pricing](https://cloud.google.com/run/pricing), [Firestore pricing](https://cloud.google.com/firestore/pricing), [Storage pricing](https://cloud.google.com/storage/pricing), and [Eventarc pricing](https://cloud.google.com/eventarc/pricing) are the sources to use when selecting regions. AWS account age and offer eligibility affect available credits; do not assume the existing account has a new-account offer.
 
 **Actual cost screenshot: pending deployment and billing data.** Add an authentic screenshot from each provider after the demo; do not substitute an estimate. Budget alerts notify; they are not an immediate spending cap. Destroy the app stacks after recording, then deliberately clean up bootstrap storage and retained artifacts once no state is needed.
 

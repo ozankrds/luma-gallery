@@ -6,49 +6,63 @@ The application runs locally now. This document defines the deployment order; it
 
 You need:
 
-- An Azure subscription, preferably Azure for Students or available course credits.
+- An AWS account with permission to manage Budgets, IAM, S3 and CloudFront. Prefer short-lived AWS CLI credentials through IAM Identity Center when available; never use root credentials for deployments.
 - Access to a Microsoft Entra tenant where app registration is allowed. A Microsoft personal account alone does not guarantee these permissions. Ask the course administrator if your university tenant blocks registrations or consent.
 - A Google Cloud account with billing/student credits enabled and permission to create a dedicated project and manage its IAM policies.
 - Repository admin access to `ozankrds/luma-gallery`.
 - A GA4 property and web data stream, or permission to create them.
 
-Before creating application resources, apply a small Terraform budget bootstrap for an Azure subscription alert and Google billing-account/project alert equivalent to USD 5 in the account currency. Google budget notifications can use billing administrators/users; Azure uses a nominated notification email. Verify delivery recipients. Budgets are alerts, not hard caps. Account creation and billing activation remain manual prerequisites.
+The hosting providers are **AWS and Google Cloud**. Microsoft Entra ID remains mandatory for user authentication, but no Azure subscription resources, hosting or storage are part of this architecture. Existing Entra access can be used independently of where the app is hosted.
 
-**Information for the next guided step:** whether each account exists, whether credits are active, and whether Entra app registration is allowed. Public subscription/project/tenant IDs can be collected later when writing Terraform variables.
+Before creating application resources, apply a small Terraform budget bootstrap for an AWS account budget and a Google billing-account/project budget equivalent to USD 5 in the account currency. Google budget notifications can use billing administrators/users; AWS uses a nominated notification email. Verify delivery recipients. Budgets are alerts, not hard caps. Account creation and billing activation remain manual prerequisites.
+
+**Information for the next guided step:** which AWS access method is available, whether Google Cloud billing/credits are active, and whether Entra app registration is allowed. The AWS and Google Cloud accounts already exist. Public AWS account/project/tenant IDs can be collected later when writing Terraform variables.
 
 ## 2. Install and authenticate the CLIs
 
-Install Terraform, Azure CLI, Google Cloud CLI and Docker Desktop using their official installers. Node, Python and Git are needed for the application. At the time this scaffold was created, Terraform, `az`, `gcloud` and Docker had not been verified as installed on the development computer.
+Install Terraform, AWS CLI v2, Google Cloud CLI and Docker Desktop using their official installers. Node, Python and Git are needed for the application. Terraform, `aws`, `gcloud` and Docker must be verified as installed before deployment. Entra registration automation separately needs a Microsoft Graph authentication method supported by the `azuread` Terraform provider; Azure CLI is one option for that identity-only step, not an application hosting dependency.
 
 Authenticate locally using interactive user login; do not create long-lived service-account keys:
 
 ```powershell
-az login
-az account show
+# If IAM Identity Center access has been configured:
+aws configure sso --profile luma
+aws sso login --profile luma
+aws sts get-caller-identity --profile luma
 gcloud auth login
 gcloud auth application-default login
 ```
 
-Select the intended subscription and project explicitly once their identifiers are known. Local user credentials are for bootstrap only. GitHub Actions will use OIDC federation.
+An existing personal AWS account may not have IAM Identity Center configured. Choose an available supported short-lived login method before running these example AWS SSO commands; do not create root keys or a new organization just to match the example. Select the intended AWS profile and Google project explicitly once their identifiers are known. Verify the AWS caller account with STS before every first apply. Local user credentials are for bootstrap only. GitHub Actions will use OIDC federation.
 
 ## 3. Terraform bootstrap and remote state
 
-The `infra/bootstrap` stack will create budgets first, then a private, versioned state bucket with public-access prevention and restricted IAM. Use separate state prefixes for Azure and Google application stacks. The GCS backend supplies state locking. Both cloud stacks can use the same remote backend with different prefixes.
+The `infra/bootstrap` stack will create AWS and Google Cloud budgets first, then a private, versioned state bucket with public-access prevention and restricted IAM. Use separate state prefixes for AWS, Google Cloud and Entra identity stacks. The GCS backend supplies state locking. Both cloud stacks can use the same remote backend with different prefixes. Even AWS-only plans therefore need Google credentials to access remote state.
 
 The initial backend cannot store its state in a bucket that does not yet exist. Bootstrap locally, then migrate bootstrap state to GCS using `terraform init -migrate-state`. Never commit local state or plan files. Bootstrap must also define GitHub OIDC identities and federated trust on both providers; initial user credentials are required to create that trust.
 
 Enforce the exact GitHub repository and trusted refs/environments in trust policies. Use a read-only planning identity where practical and a protected deployment environment for changes. Do not give fork PRs write credentials or run untrusted PR code with privileged `pull_request_target`.
 
-## 4. Azure frontend and Entra identity
+## 4. AWS frontend and required Entra identity
 
-The `infra/azure` stack will define a resource group, a Free Static Web App, and two Entra application registrations:
+The `infra/aws` stack will define:
+
+- A private S3 bucket for the built React frontend, with Block Public Access enabled, bucket-owner-enforced ownership and server-side encryption.
+- A CloudFront distribution with the default `cloudfront.net` hostname/certificate, HTTPS redirect, a default root object of `index.html`, compression and a deliberate cache policy. No paid domain or always-on server is needed.
+- Origin Access Control (OAC), configured to always sign origin requests, and an S3 bucket policy allowing reads only by this distribution. Use the bucket REST endpoint, not S3 website hosting.
+- A response-headers policy for browser security headers. Serve `index.html` with revalidation and hashed `/assets/` files with long-lived immutable caching. The current app has no client-side path routes, so it does not require a blanket 403/404-to-200 rewrite; missing assets must remain errors.
+- IAM policies restricting the GitHub deployment role to this bucket, this distribution's invalidations, and necessary Terraform operations.
+
+GitHub Actions will use AWS OIDC role assumption, upload `frontend/dist/` to S3 with correct MIME/cache headers, and invalidate `/index.html` (and `/` where cached). AWS infrastructure remains Terraform-managed. Build/upload is application deployment, not a manual infrastructure exception. No persistent frontend deployment token is needed.
+
+The separate `infra/identity` stack will use the Microsoft Graph (`azuread`) provider to define the assignment's required two Entra application registrations:
 
 1. API registration: expose `api://API_CLIENT_ID/Photos.ReadWrite`, with access token version 2.
-2. SPA registration: single-tenant browser app using authorization code + PKCE, delegated permission to that scope, and redirect URLs for `http://localhost:5173` and the deployed Static Web App origin.
+2. SPA registration: single-tenant browser app using authorization code + PKCE, delegated permission to that scope, and redirect URLs for `http://localhost:5173` (and `http://127.0.0.1:5173` if used locally) and the deployed HTTPS CloudFront origin.
 
 If organizational policy requires admin consent, the tenant administrator must grant it. Record the manual consent in the README. The API expects `aud` equal to the API client ID GUID, the tenant-specific v2 issuer, and `azp` equal to the SPA client ID. It does not use Microsoft Graph tokens.
 
-The frontend deployment mechanism must keep its deployment credential in a vault, retrieve it at runtime after Azure OIDC login, and mask it in logs, or use a supported direct GitHub identity deployment policy. Never add a permanent deployment token as plain text to YAML. Any secret written by Terraform is also present in state unless a provider-supported write-only/ephemeral mechanism is used; protect state accordingly.
+The Entra registrations use no SPA client secret. Use interactive Microsoft Graph authorization for the initial identity bootstrap, then federated trust if identity Terraform is automated in GitHub. Keep all infrastructure state private: marking a value `sensitive` only masks output and does not keep it out of state. The application's real secret is the optional GA4 Measurement Protocol API secret stored in Google Secret Manager; configure it for the vault demonstration in the final deployment.
 
 ## 5. Google Cloud application resources
 
@@ -70,7 +84,7 @@ The worker checks the actual object size, reservation size, MIME type and decode
 
 ## 6. Build, configure and deploy
 
-Application resources will be bootstrapped in stages to resolve dependencies: create Azure origin/Entra IDs, prepare Google APIs and registry, build and push the API image, then deploy runtime resources with that immutable image digest. Finally build the frontend with the resulting API URL. Do not deploy a placeholder container that silently lacks required configuration.
+Application resources will be bootstrapped in stages to resolve dependencies: create the AWS frontend origin and Entra IDs, prepare Google APIs and registry, build and push the API image, then deploy runtime resources with that immutable image digest and the CloudFront origin in CORS. Finally build the frontend with the resulting API URL and upload it to S3 through the OIDC-authenticated pipeline. Do not deploy a placeholder container that silently lacks required configuration.
 
 API configuration is documented in `backend/.env.example`; these values are identifiers, not secrets. The API container is built with the repository root as its Docker build context:
 
@@ -92,7 +106,7 @@ The last two settings enable an optional aggregate `thumbnail_generated` server 
 
 Set the public frontend build variables from `frontend/.env.example`, with `VITE_AUTH_MODE=entra`. No `VITE_` variable may contain a secret. GA4 measurement IDs, Entra application IDs and tenant IDs are public configuration. Build-time variables require a rebuild after any change.
 
-The cloud CI/CD workflow will run Terraform format/validation and remote-state plans on PRs, then build/deploy on main. The current `checks.yml` only tests application code; cloud workflows must be added before submission.
+The cloud CI/CD workflow will run Terraform format/validation and remote-state plans on PRs, then build/deploy on main. AWS uses GitHub OIDC roles; Google Cloud uses GitHub OIDC through Workload Identity Federation. The current `checks.yml` only tests application code; cloud workflows must be added before submission.
 
 ## 7. Verify the actual cloud behavior
 
@@ -100,17 +114,18 @@ Test sign-in in a fresh browser session; an unauthenticated `/api/photos` reques
 
 In GA4, allow analytics in the gallery, upload a new photo and inspect `upload_photo` in real-time/DebugView. Do not count a local console log as evidence of GA4 delivery. Browser privacy extensions and property settings can affect delivery.
 
-Run and link one PR Terraform plan and one main deployment. Capture genuine cost screenshots from both providers and the secrets-vault page without revealing a secret value.
+Run and link one PR Terraform plan and one main deployment. Capture genuine cost screenshots from AWS and Google Cloud and the Secret Manager page without revealing a secret value. Verify an unsigned request to the frontend's S3 origin is denied while CloudFront can serve the interface.
 
 ## 8. Record and clean up
 
 Use the nine-minute script in `demo-checklist.md`. Confirm the recording can be opened by the instructor, then add its link to README.
 
-Destroy application stacks after recording, deliberately emptying only the designated application buckets if Terraform requires it. Keep state until application destruction finishes. Then remove leftover registry/build images, secret versions, logs and bootstrap resources as appropriate. Do not delete state first or remove existing resources in unrelated projects.
+Destroy application stacks after recording, deliberately emptying only the designated application buckets if Terraform requires it. CloudFront must be disabled and finish propagating before deletion; allow time for Terraform to complete this. Keep state until application destruction finishes. Then remove leftover registry/build images, secret versions, logs and bootstrap resources as appropriate. Do not delete state first or remove existing resources in unrelated projects. Keep the required Entra registrations until the demo is complete; remove them deliberately if no longer needed.
 
 ## Official references
 
-- [Azure Static Web Apps plans](https://learn.microsoft.com/en-us/azure/static-web-apps/plans)
+- [CloudFront private S3 origins and OAC](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html)
+- [AWS Budgets](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html)
 - [MSAL authentication flows and PKCE](https://learn.microsoft.com/en-us/entra/msal/msal-authentication-flows)
 - [Cloud Storage signed URLs](https://cloud.google.com/storage/docs/access-control/signed-urls)
 - [Storage events and Cloud Run functions](https://cloud.google.com/run/docs/tutorials/trigger-functions-storage)
