@@ -2,7 +2,7 @@
 
 A private photo gallery built for an AWS + Google Cloud architecture assignment. Users upload photographs, browse generated thumbnails, rename photos and delete them. Photo records belong to the signed-in user.
 
-**Current milestone: working local application, Google Cloud adapters and the first AWS budget Terraform stack. The budget has not been applied and application cloud resources have not been provisioned. Remaining Terraform, OIDC deployment workflows and cloud verification are the next milestone. This repository is not yet a completed assignment submission.**
+**Current milestone: working local application, Google Cloud adapters and a deployed AWS budget created with Terraform. The USD 5 monthly budget and all three email subscriptions were verified in AWS on 2026-12-12. Application hosting has not been provisioned. Remaining Terraform, OIDC deployment workflows and cloud verification are the next milestone. This repository is not yet a completed assignment submission.**
 
 ## Run locally on Windows
 
@@ -180,7 +180,9 @@ Free compute does not mean free storage, network transfer or builds. [CloudFront
 
 ## Manual resources and bootstrap exceptions
 
-No application resources or budgets have been created yet. The following initial account-access steps were performed manually before Terraform authentication was available:
+The `luma-gallery-monthly` AWS budget was created with Terraform on 2026-12-12: USD 5 per month, actual-cost notifications above 80% and 100%, and a forecast notification above 100%. AWS API reads confirmed the amount, thresholds and chosen email recipient. It covers the whole account and excludes credits/refunds from its underlying cost measure. Application hosting and the Google Cloud budget are still pending. No alert email address or account credentials are committed.
+
+The following initial account-access steps were performed manually before Terraform authentication was available:
 
 | Date | Manual step | Justification |
 |---|---|---|

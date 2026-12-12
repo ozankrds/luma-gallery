@@ -1,6 +1,6 @@
 # Cloud setup: the next milestone
 
-The application runs locally now. The first AWS budget stack is implemented under `infra/bootstrap/aws`, but has not been applied. This document defines the deployment order; it is not a claim that Terraform or cloud deployment is complete. We will execute the steps together using your account identifiers. Do not put passwords, service-account JSON keys or access tokens in this repository or chat.
+The application runs locally now. The first AWS budget stack under `infra/bootstrap/aws` was applied and verified on 2026-12-12. Its initial state is still local and must be migrated after the remote backend is provisioned. This document defines the remaining deployment order; it is not a claim that the full infrastructure or cloud application is complete. We will execute the steps together using your account identifiers. Do not put passwords, service-account JSON keys or access tokens in this repository or chat.
 
 ## 1. Check account access and set budgets
 
@@ -13,6 +13,8 @@ You need:
 - A GA4 property and web data stream, or permission to create them.
 
 The hosting providers are **AWS and Google Cloud**. Microsoft Entra ID remains mandatory for user authentication, but no Azure subscription resources, hosting or storage are part of this architecture. Existing Entra access can be used independently of where the app is hosted.
+
+Deployment status on 2026-12-12: AWS CloudShell reported account verification pending, so the budget was applied from local PowerShell using the temporary `luma-bootstrap` session. S3 and CloudFront list APIs responded; that alone does not verify permission to create a CloudFront distribution. The AWS budget was created successfully, all three email subscribers were read back through the AWS API, and a post-apply Terraform plan reported no changes. Google Cloud budget and application resources are next.
 
 Before creating application resources, apply a small Terraform budget bootstrap for an AWS account budget and a Google billing-account/project budget equivalent to USD 5 in the account currency. Google budget notifications can use billing administrators/users; AWS uses a nominated notification email. Verify delivery recipients. Budgets are alerts, not hard caps. Account creation and billing activation remain manual prerequisites.
 

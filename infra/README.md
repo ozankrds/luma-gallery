@@ -1,6 +1,6 @@
 # Infrastructure milestone (in progress)
 
-The first [AWS budget Terraform stack](bootstrap/aws/README.md) is implemented and has not been applied. Application infrastructure, the Google budget, shared remote state and deployment identities are still pending. No application hosting or budgets have been created.
+The first [AWS budget Terraform stack](bootstrap/aws/README.md) was applied on 2026-12-12. AWS confirmed the USD 5 monthly amount, all three alert thresholds and the chosen email subscription for each alert. Application infrastructure, the Google budget, shared remote state and deployment identities are still pending. No application hosting has been created.
 
 - `bootstrap/aws/`: account-wide USD 5 budget first; temporary local bootstrap state followed by required GCS migration. Google budget, shared remote state and GitHub OIDC trust are next.
 - `aws/`: private S3 frontend bucket, CloudFront distribution, Origin Access Control, cache and security-header policies.
