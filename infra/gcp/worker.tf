@@ -64,7 +64,7 @@ resource "google_cloudfunctions2_function" "thumbnail" {
     google_project_iam_member.service_agent, google_project_iam_member.storage_events,
     google_project_iam_member.event_receiver, google_service_account_iam_member.event_tokens,
     google_artifact_registry_repository_iam_member.build, google_storage_bucket_iam_member.build_source,
-    google_project_iam_member.build, google_project_iam_member.database,
+    google_project_iam_member.build, google_project_iam_member.database, google_project_iam_member.function_build_source,
     google_storage_bucket_iam_member.worker_originals, google_storage_bucket_iam_member.worker_thumbnails,
     google_firestore_database.gallery,
   ]

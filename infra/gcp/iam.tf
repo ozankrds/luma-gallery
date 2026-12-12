@@ -71,6 +71,20 @@ resource "google_storage_bucket_iam_member" "build_source" {
   member = google_service_account.application["build"].member
 }
 
+data "google_project" "gallery" { project_id = var.project_id }
+
+# Cloud Functions copies the supplied archive to this Google-managed staging bucket
+# before invoking Cloud Build. Scope access to that bucket, never all project storage.
+resource "google_project_iam_member" "function_build_source" {
+  project = var.project_id
+  role    = "roles/storage.objectViewer"
+  member  = google_service_account.application["build"].member
+  condition {
+    title      = "OnlyManagedFunctionSource"
+    expression = "resource.name == 'projects/_/buckets/gcf-v2-sources-${data.google_project.gallery.number}-${var.region}' || resource.name.startsWith('projects/_/buckets/gcf-v2-sources-${data.google_project.gallery.number}-${var.region}/objects/')"
+  }
+}
+
 resource "google_project_iam_member" "build" {
   for_each = toset(["roles/logging.logWriter", "roles/serviceusage.serviceUsageConsumer"])
   project  = var.project_id
