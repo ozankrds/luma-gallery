@@ -8,3 +8,15 @@
 **/.pytest_cache
 **/*.tfstate*
 **/*.tfvars
+gha-creds-*.json
+**/gha-creds-*.json
+infra
+frontend
+hosting
+docs
+scripts
+.github
+.agents
+.codex
+.aws
+.build

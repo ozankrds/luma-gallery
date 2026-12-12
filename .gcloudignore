@@ -24,3 +24,5 @@ README.md
 **/*.tfplan
 credentials*.json
 service-account*.json
+gha-creds-*.json
+**/gha-creds-*.json

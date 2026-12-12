@@ -1,0 +1,5 @@
+project_id     = "YOUR-PROJECT"
+state_bucket   = "YOUR-PROJECT-tfstate"
+aws_account_id = "123456789012"
+aws_profile    = "luma-terraform"
+# Defaults target ozankrds/luma-gallery's immutable repository/owner IDs.
