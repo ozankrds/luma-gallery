@@ -2,7 +2,9 @@
 
 A private photo gallery built for an AWS + Google Cloud architecture assignment. Users upload photographs, browse generated thumbnails, rename photos and delete them. Photo records belong to the signed-in user.
 
-**Current milestone: working local application, deployed budget alerts on AWS and Google Cloud, a dedicated Google project, and private versioned remote Terraform state. AWS has a USD 5 account budget; Google has a conservative TRY 100 budget scoped to Luma in its billing currency. Both bootstrap states are in separate prefixes in the private GCS backend and post-migration plans report no changes. Application hosting and OIDC deployment workflows are in progress. Microsoft Entra and GA4 configuration and the working demo still need completion. This repository is not yet a completed assignment submission.**
+**Current milestone: AWS HTTPS hosting and Google's Firestore, private photo buckets and upload-event thumbnail function are deployed. A real generated upload produced a JPEG thumbnail and updated Firestore; unsigned photo reads were denied and the fixture was removed. Both budget alerts and private remote state are verified. GitHub OIDC trust is deployed; PR-plan/main-deployment verification is in progress. Entra configuration, the protected HTTP API, GA4 and the demo recording remain pending. This repository is not yet a completed assignment submission.**
+
+Staged website: [Luma Gallery on AWS](https://xt2vqbmc46y255bgyblmasez7m0nssde.lambda-url.eu-central-1.on.aws/). The interface is hosted, but sign-in remains disabled until the required real Entra identifiers and Google API URL are configured. It does not expose a cloud development bypass.
 
 ## Run locally on Windows
 
@@ -69,7 +71,7 @@ flowchart LR
     end
     Entra[Microsoft Entra ID · required sign-in provider]
     subgraph Google Cloud
-      API[Cloud Run · FastAPI]
+      API[Cloud Run · FastAPI · pending Entra setup]
       DB[(Firestore · photo records)]
       Originals[(Private originals bucket)]
       Events[Eventarc · object finalized]
@@ -146,7 +148,7 @@ Local-only `/api/local/uploads/{id}` and `/api/local/files/{id}` replace signed 
 npm.cmd --prefix frontend run build
 ```
 
-GitHub Actions runs the application checks and static validation for both budget stacks, AWS hosting, Google application infrastructure and the API stack on pull requests and pushes to `main`. Authenticated Terraform plans and deployment still require the later OIDC setup. A production frontend build deliberately requires Entra/API configuration and disables sign-in if these are absent. A successful compile is not evidence of a working cloud deployment.
+GitHub Actions runs 37 application/deployment tests, the frontend build and static validation of six Terraform roots. The [cloud workflow](.github/workflows/cloud.yml) calls those checks before authenticated application plans on trusted PRs and deployment on `main`, using separate OIDC identities on both providers. Cloud jobs are enabled after the [federation bootstrap](infra/bootstrap/federation/README.md). A production frontend build requires Entra/API configuration and disables sign-in if these are absent. A successful compile is not evidence of a working signed-in cloud application.
 
 ## Cloud setup and deployment
 
@@ -186,6 +188,8 @@ The `luma-gallery-monthly` AWS budget was created with Terraform on 2026-12-12: 
 
 The dedicated Google project `luma-gallery-ozankrds-2026`, its project-scoped TRY 100 budget, selected email notification channel and private versioned state bucket were also created with Terraform. Google billing uses TRY, so the warning level is deliberately conservative. The initial ADC quota warning was resolved by selecting this project. Both bootstrap states were migrated to GCS and verified with no-change plans. No alert email address, credentials, state or plan files are committed.
 
+Application state uses separate `luma/application/aws` and `luma/application/gcp` prefixes; federation state uses `luma/bootstrap/federation`. AWS hosting was verified with HTTPS 200 and unsigned S3 access denied (403). On 2026-12-12 a generated 1400 × 1000 PNG uploaded to private Google storage triggered the deployed function, produced a 960 × 686 JPEG without EXIF and changed its Firestore record to `ready`. Both photo buckets rejected unsigned reads. The generated objects and record were cleaned up afterward. This verifies storage/event/database behavior, not Entra authentication or the browser upload flow.
+
 The following initial account-access steps were performed manually before Terraform authentication was available:
 
 | Date | Manual step | Justification |
@@ -193,8 +197,9 @@ The following initial account-access steps were performed manually before Terraf
 | 2026-12-12 | Root-account MFA setup by the account owner | Secures the initial owner login; the owner enrolls and retains the authenticator secret privately. |
 | 2026-12-12 | Create `luma-bootstrap`, assign its initial setup permissions and complete first sign-in/password reset | Provides the non-root identity needed to authenticate the first Terraform bootstrap. Its broad setup permissions must be removed or narrowed after deployment roles are ready; console credentials are never committed or managed in Terraform state. |
 | 2026-12-12 | With the owner's explicit approval, disable billing on an unused existing Google project to free one billing-link quota slot | The billing account refused a sixth project link. The unused project and its data were retained; only its billing association was removed. The new Luma project and its billing link are managed by Terraform. |
+| 2026-12-12 | Set public GitHub Actions repository variables through GitHub's API | Supplies account/project IDs, OIDC identity names and the frontend origin to workflows. These are public identifiers, not cloud credentials. Terraform creates cloud trust; Actions obtains short-lived credentials at runtime. |
 
-Provider account creation, billing/student-credit activation and tenant administrator grants are manual prerequisites. GA4 property/web stream/API-secret creation and secret payload initialization may also require manual setup; record them when actually performed. Budget and state resources have Terraform definitions; OIDC trust is next. Bootstrap initially used ignored local state only until its private backend existed; both bootstrap states have now been migrated. Account and application state remain separate from console passwords and MFA enrollment secrets.
+Provider account creation, billing/student-credit activation and tenant administrator grants are manual prerequisites. GA4 property/web stream/API-secret creation and secret payload initialization may also require manual setup; record them when actually performed. Budgets, state storage, application resources and OIDC trust have Terraform definitions. Google creates internal staging/build/Eventarc dependencies as part of the Terraform-managed function; they were not hand-created. Bootstrap initially used ignored local state only until its private backend existed; both initial bootstrap states have now been migrated. Console passwords and MFA enrollment secrets never enter application state.
 
 ## Submission evidence
 
