@@ -40,6 +40,14 @@ Confirm the budget appears in remote state and the post-migration plan has no ch
 
 GitHub Actions runs formatting and provider-schema validation for this stack without cloud credentials. Authenticated PR plans and main-branch deployment are still pending OIDC setup.
 
+The provider lockfile includes package hashes for both the Windows development machine and the Linux GitHub runner. After deliberately changing a provider version, regenerate the signed hashes and commit the lockfile:
+
+```powershell
+terraform -chdir=infra/bootstrap/aws providers lock -platform=windows_amd64 -platform=linux_amd64
+```
+
+CI retains `-lockfile=readonly` and verifies that initialization does not change the committed lockfile. Do not remove checksum enforcement to work around a platform mismatch.
+
 Keep this budget active while the demo environment exists. Destroy application stacks before considering removal of budget/state infrastructure. No automatic shutdown action is configured.
 
 References: [AWS budget Terraform resource](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/budgets_budget), [browser-based CLI login](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html), [GCS state backend](https://developer.hashicorp.com/terraform/language/backend/gcs).
