@@ -1,7 +1,7 @@
 variable "aws_profile" {
-  description = "Local CLI profile using temporary credentials. CI will use OIDC separately."
+  description = "Optional local CLI profile. Leave null in CloudShell or CI to use the environment's temporary credentials."
   type        = string
-  default     = "luma-terraform"
+  default     = null
 }
 
 variable "aws_region" {

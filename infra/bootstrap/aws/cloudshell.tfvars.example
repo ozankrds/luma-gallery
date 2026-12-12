@@ -1,0 +1,7 @@
+# Copy to terraform.tfvars in AWS CloudShell and enter your account and email.
+# CloudShell supplies temporary credentials from your console session.
+expected_account_id = "123456789012"
+alert_email         = "you@example.com"
+monthly_budget_usd  = 5
+aws_region          = "eu-central-1"
+aws_profile         = null

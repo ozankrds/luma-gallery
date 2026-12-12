@@ -20,6 +20,22 @@ Before creating application resources, apply a small Terraform budget bootstrap 
 
 ## 2. Install and authenticate the CLIs
 
+### Browser-only option: AWS CloudShell
+
+The AWS Management Console is the browser website. For this assignment, the cloud resources must still be described and created with Terraform. AWS CloudShell provides a terminal inside the browser where we can run that Terraform, instead of running PowerShell on the student's computer. The required CI/CD will later run Terraform in GitHub Actions.
+
+1. Sign in to the AWS Console as `luma-bootstrap` and open **CloudShell**, using the console search or the CloudShell icon.
+2. Use a standard CloudShell session in `eu-central-1` (Frankfurt); no VPC customization is required.
+3. Verify the session with `aws sts get-caller-identity`. The ARN should end in `user/luma-bootstrap`. CloudShell supplies temporary credentials automatically, so no local `aws login`, named profile or access key is needed.
+4. Check `terraform version`. If Terraform is absent, install the pinned CLI in the CloudShell environment from HashiCorp's official release, verifying its checksum. The Windows installation is separate.
+5. Clone the assignment repository into persistent home-directory storage, or reuse the existing clone if it is already present. Do not discard an existing checkout or its state. Copy `infra/bootstrap/aws/cloudshell.tfvars.example` to `terraform.tfvars` in that directory and enter the real account ID and notification email. `aws_profile = null` tells the provider to use CloudShell credentials.
+6. Keep large provider downloads outside the limited persistent home storage: for a Bash session, set `export TF_DATA_DIR=/tmp/luma-terraform-data` before initialization. This directory is disposable; rerun `terraform init` when starting a fresh environment. Bootstrap `terraform.tfstate` still belongs in the persistent repository directory until remote-state migration; do not move it into `/tmp`.
+7. Follow the budget stack's init, plan review and apply steps. Do not create the budget, S3 hosting bucket or CloudFront distribution through point-and-click resource wizards as a substitute for Terraform.
+
+Opening the CloudShell environment is an account-access/bootstrap step, not application hosting. Record its actual use in the README's manual bootstrap exceptions when the student opens it. The initial local state must still be migrated to the planned private remote backend. See [AWS CloudShell](https://docs.aws.amazon.com/cloudshell/latest/userguide/welcome.html).
+
+### Alternative: local Windows tools
+
 Install Terraform, AWS CLI v2, Google Cloud CLI and Docker Desktop using their official installers. Node, Python and Git are needed for the application. Terraform, `aws`, `gcloud` and Docker must be verified as installed before deployment. Entra registration automation separately needs a Microsoft Graph authentication method supported by the `azuread` Terraform provider; Azure CLI is one option for that identity-only step, not an application hosting dependency.
 
 For the standalone AWS account, root MFA and the initial `luma-bootstrap` console login are already set up. Authenticate using browser-based CLI login, without creating access keys. From a new PowerShell window in the repository root:

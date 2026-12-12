@@ -4,6 +4,10 @@ This stack creates **one account-wide USD 5 monthly budget**, with actual-spend 
 
 ## Before applying
 
+Browser-only setup is supported through **AWS CloudShell**; see [the CloudShell steps](../../../docs/cloud-setup.md#browser-only-option-aws-cloudshell). CloudShell uses the signed-in console user's temporary credentials, so it does not require the Windows login script. Use `cloudshell.tfvars.example` instead of the local profile example. Terraform must also be available in that CloudShell environment; installing it on Windows does not install it in CloudShell.
+
+For local Windows setup:
+
 1. Finish the account owner's initial setup and sign in as the manually created `luma-bootstrap` setup user.
 2. Install AWS CLI v2 (2.32.0 or newer) and Terraform (1.10 or newer).
 3. Run `scripts/connect-aws.ps1` from the repository root and finish the browser login yourself. It uses temporary credentials, with a CLI `credential_process` profile to support Terraform without storing access keys.
