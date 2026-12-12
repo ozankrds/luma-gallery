@@ -23,3 +23,6 @@ infra/bootstrap/aws/backend.hcl
 infra/bootstrap/gcp/backend.tf
 infra/bootstrap/gcp/backend.hcl
 infra/aws/backend.hcl
+infra/gcp/backend.hcl
+infra/gcp/api/backend.hcl
+.build/

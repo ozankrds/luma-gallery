@@ -128,6 +128,7 @@ resource "aws_cloudfront_response_headers_policy" "frontend" {
 }
 
 resource "aws_cloudfront_distribution" "frontend" {
+  count               = var.enable_cloudfront ? 1 : 0
   enabled             = true
   is_ipv6_enabled     = true
   comment             = "Luma Gallery frontend"
@@ -164,18 +165,21 @@ resource "aws_cloudfront_distribution" "frontend" {
 }
 
 data "aws_iam_policy_document" "frontend" {
-  statement {
-    sid       = "CloudFrontOriginRead"
-    actions   = ["s3:GetObject"]
-    resources = ["${aws_s3_bucket.frontend.arn}/*"]
-    principals {
-      type        = "Service"
-      identifiers = ["cloudfront.amazonaws.com"]
-    }
-    condition {
-      test     = "StringEquals"
-      variable = "AWS:SourceArn"
-      values   = [aws_cloudfront_distribution.frontend.arn]
+  dynamic "statement" {
+    for_each = var.enable_cloudfront ? [1] : []
+    content {
+      sid       = "CloudFrontOriginRead"
+      actions   = ["s3:GetObject"]
+      resources = ["${aws_s3_bucket.frontend.arn}/*"]
+      principals {
+        type        = "Service"
+        identifiers = ["cloudfront.amazonaws.com"]
+      }
+      condition {
+        test     = "StringEquals"
+        variable = "AWS:SourceArn"
+        values   = [aws_cloudfront_distribution.frontend[0].arn]
+      }
     }
   }
 

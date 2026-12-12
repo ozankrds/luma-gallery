@@ -1,0 +1,6 @@
+project_id      = "YOUR-PROJECT"
+frontend_origin = "https://YOUR-DISTRIBUTION.cloudfront.net"
+image           = "us-central1-docker.pkg.dev/YOUR-PROJECT/luma-gallery/api@sha256:REPLACE_WITH_64_CHARACTER_DIGEST"
+tenant_id       = "YOUR-ENTRA-TENANT-ID"
+api_client_id   = "YOUR-ENTRA-API-CLIENT-ID"
+spa_client_id   = "YOUR-ENTRA-SPA-CLIENT-ID"

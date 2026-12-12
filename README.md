@@ -63,9 +63,9 @@ Local mode uses one demonstration user, SQLite in `.local/gallery.db`, files in 
 flowchart LR
     User[Browser]
     subgraph AWS
-      Web[CloudFront · React frontend]
+      Web[Lambda HTTPS URL · React frontend]
       Site[(Private S3 frontend bucket)]
-      Web -->|Origin Access Control| Site
+      Web -->|Execution role · private read| Site
     end
     Entra[Microsoft Entra ID · required sign-in provider]
     subgraph Google Cloud
@@ -94,7 +94,7 @@ flowchart LR
     Web -->|Consented upload_photo event| GA
 ```
 
-The AWS-hosted interface calls the Google Cloud API and uploads to its private storage. AWS supplies static hosting through CloudFront and a private S3 origin; Google Cloud supplies the API, data and event processing services. Microsoft Entra ID remains the identity provider because the assignment explicitly requires it. No application hosting, storage or deployment resources run on Azure.
+The AWS-hosted interface calls the Google Cloud API and uploads to its private storage. AWS supplies an HTTPS Lambda frontend backed by private S3; Google Cloud supplies the API, data and event processing services. CloudFront creation was rejected because the new AWS account is awaiting verification; Terraform retains an optional CloudFront path for later. Microsoft Entra ID remains the identity provider because the assignment explicitly requires it. No application hosting, storage or deployment resources run on Azure.
 
 ## Project structure
 
@@ -105,8 +105,10 @@ backend/tests/             Upload, persistence, authorization and event-handler 
 backend/Dockerfile         API container (build from the repository root)
 worker/                    Storage-event Cloud Run function and shared image processing
 infra/bootstrap/aws/       First AWS budget stack; temporary bootstrap state then remote migration
-infra/aws/                 Private S3 and HTTPS CloudFront website infrastructure
-infra/gcp/                 Reserved for Google Cloud Terraform
+hosting/                   AWS Lambda static-file handler and tests
+infra/aws/                 Private S3, HTTPS Lambda hosting and optional CloudFront
+infra/gcp/                 Google application foundation and upload-event function
+infra/gcp/api/             Cloud Run API, deployed after Entra and image configuration
 infra/identity/            Reserved for required Entra registrations (Microsoft Graph)
 .github/workflows/         Application checks; cloud plan/deploy workflows still pending
 scripts/                   Local development commands and temporary AWS CLI login
@@ -144,7 +146,7 @@ Local-only `/api/local/uploads/{id}` and `/api/local/files/{id}` replace signed 
 npm.cmd --prefix frontend run build
 ```
 
-GitHub Actions runs the application checks plus AWS budget Terraform formatting/schema validation on pull requests and pushes to `main`. Authenticated Terraform plans and deployment still require the later OIDC setup. A production frontend build deliberately requires Entra/API configuration and will display a configuration error if these are absent. A successful compile is not evidence of a working cloud deployment.
+GitHub Actions runs the application checks and static validation for both budget stacks, AWS hosting, Google application infrastructure and the API stack on pull requests and pushes to `main`. Authenticated Terraform plans and deployment still require the later OIDC setup. A production frontend build deliberately requires Entra/API configuration and disables sign-in if these are absent. A successful compile is not evidence of a working cloud deployment.
 
 ## Cloud setup and deployment
 
@@ -166,15 +168,15 @@ Planning allowance: **USD 0–5 for a short, low-traffic classroom demo**, subje
 
 | Item | Planned cost control |
 |---|---|
-| S3 + CloudFront | Small private frontend bucket; provider hostname and certificate; verify applicable free allowances/credits; no paid domain |
+| Lambda HTTPS + S3 | 128 MiB function, five-second timeout, private build files, seven-day logs; no paid domain or always-on server |
 | Cloud Run API/function | Minimum instances 0; small instance sizes; maximum instances 2 |
 | Firestore | Small Standard database; one free-quota eligible database; bounded gallery size |
-| Cloud Storage | Small images; short lifecycle; separate private buckets; no public ACLs |
+| Cloud Storage | Small images; separate private buckets; build-source expiry; no public ACLs; destroy photo buckets after demo |
 | Eventarc/Pub/Sub | Low event volume; source bucket only |
 | Cloud Build/Artifact Registry | Infrequent builds; clean up old images and function sources |
 | Secrets/remote state/logging | Few secret versions; minimal state operations; review retained logs |
 
-Free compute does not mean free storage, network transfer or builds. [CloudFront pricing](https://aws.amazon.com/cloudfront/pricing/), [S3 pricing](https://aws.amazon.com/s3/pricing/), [Cloud Run pricing](https://cloud.google.com/run/pricing), [Firestore pricing](https://cloud.google.com/firestore/pricing), [Storage pricing](https://cloud.google.com/storage/pricing), and [Eventarc pricing](https://cloud.google.com/eventarc/pricing) are the sources to use when selecting regions. AWS account age and offer eligibility affect available credits; do not assume the existing account has a new-account offer.
+Free compute does not mean free storage, network transfer or builds. [Lambda pricing](https://aws.amazon.com/lambda/pricing/), [S3 pricing](https://aws.amazon.com/s3/pricing/), [Cloud Run pricing](https://cloud.google.com/run/pricing), [Firestore pricing](https://cloud.google.com/firestore/pricing), [Storage pricing](https://cloud.google.com/storage/pricing), and [Eventarc pricing](https://cloud.google.com/eventarc/pricing) are the sources to use when selecting regions. AWS account age and offer eligibility affect available credits; do not assume the existing account has a new-account offer.
 
 **Actual cost screenshot: pending deployment and billing data.** Add an authentic screenshot from each provider after the demo; do not substitute an estimate. Budget alerts notify; they are not an immediate spending cap. Destroy the app stacks after recording, then deliberately clean up bootstrap storage and retained artifacts once no state is needed.
 

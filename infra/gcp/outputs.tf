@@ -1,0 +1,11 @@
+output "project_id" { value = var.project_id }
+output "region" { value = var.region }
+output "originals_bucket" { value = google_storage_bucket.photos["originals"].name }
+output "thumbnails_bucket" { value = google_storage_bucket.photos["thumbnails"].name }
+output "source_bucket" { value = google_storage_bucket.source.name }
+output "api_service_account" { value = google_service_account.application["api"].email }
+output "build_service_account" { value = google_service_account.application["build"].email }
+output "artifact_repository" { value = google_artifact_registry_repository.images.id }
+output "image_base" { value = "${var.region}-docker.pkg.dev/${var.project_id}/${google_artifact_registry_repository.images.repository_id}/api" }
+output "function_name" { value = google_cloudfunctions2_function.thumbnail.name }
+output "ga4_secret" { value = google_secret_manager_secret.ga4.id }

@@ -4,6 +4,12 @@ variable "aws_profile" {
   description = "Optional local temporary-credential profile; omit for GitHub OIDC."
 }
 
+variable "enable_cloudfront" {
+  type        = bool
+  default     = false
+  description = "Enable after AWS completes CloudFront account verification; otherwise use the HTTPS Lambda frontend."
+}
+
 variable "aws_region" {
   type    = string
   default = "eu-central-1"

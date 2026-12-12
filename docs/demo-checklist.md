@@ -4,7 +4,7 @@ Target 9 minutes, maximum 10. Complete cloud deployment and record real behavior
 
 | Time | Show |
 |---|---|
-| 0:00–0:50 | Purpose: private gallery. README architecture diagram; AWS S3/CloudFront frontend and Google Cloud API/data/event processing. Entra ID supplies the required Microsoft sign-in. |
+| 0:00–0:50 | Purpose: private gallery. README architecture diagram; AWS Lambda HTTPS frontend with private S3 and Google Cloud API/data/event processing. Entra ID supplies the required Microsoft sign-in. |
 | 0:50–1:40 | Deployed URL, Microsoft sign-in, private gallery. No local-development banner. |
 | 1:40–3:10 | Upload an image; pending/ready status and thumbnail. Show Firestore record and function invocation from the Storage event. |
 | 3:10–4:20 | Rename, reload to demonstrate persistence, open original. Show unsigned bucket access denied. |

@@ -6,7 +6,7 @@ const tenant = env.VITE_ENTRA_TENANT_ID;
 const clientId = env.VITE_ENTRA_SPA_CLIENT_ID;
 const apiId = env.VITE_ENTRA_API_CLIENT_ID;
 export const configurationError = !localMode && (!tenant || !clientId || !apiId || !env.VITE_API_BASE_URL)
-  ? 'Cloud sign-in is not configured. Set the VITE_ variables described in frontend/.env.example and rebuild.' : '';
+  ? 'Cloud sign-in setup is still in progress. Please check back shortly.' : '';
 const scopes = [`api://${apiId}/Photos.ReadWrite`];
 let instance;
 let initialization;

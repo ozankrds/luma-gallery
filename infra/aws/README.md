@@ -1,6 +1,8 @@
 # AWS frontend
 
-This stack defines a private encrypted S3 origin, public-access blocking, bucket-owner-enforced ownership, versioning/old-version cleanup, CloudFront Origin Access Control, an HTTPS CloudFront distribution, caching and browser security headers. It creates no VM, NAT gateway, paid domain or customer-managed KMS key. The default CloudFront hostname/certificate is used.
+This stack defines a private encrypted S3 frontend bucket with public-access blocking, ownership enforcement, versioning and old-version cleanup. An HTTPS Lambda function URL serves the build using an execution role that can only read that bucket and write its own seven-day logs. Lambda scales to zero and needs no stored credentials, VM, NAT gateway or paid domain.
+
+CloudFront creation was attempted on 2026-12-12 and AWS rejected it with `Your account must be verified before you can add new CloudFront resources`. The Lambda URL is the deadline-compatible hosting path. `enable_cloudfront = false` is the default; optional CloudFront/OAC/cache/security-header configuration remains in Terraform for switching after account verification. The created OAC and policies have no running distribution. This is a real HTTPS frontend host, not a local development server.
 
 All visitor photo data and Terraform state belong in separate Google Cloud buckets. This S3 bucket contains only reproducible frontend build files, and `force_destroy = true` allows Terraform to clean them up during the assignment's final destroy. Never copy uploaded photos, state or secrets into this bucket.
 
@@ -12,8 +14,8 @@ terraform '-chdir=infra/aws' plan '-out=frontend.tfplan'
 terraform '-chdir=infra/aws' apply 'frontend.tfplan'
 ```
 
-The distribution initially has no website files. Build React with its real public Entra/API/GA4 configuration, then upload `frontend/dist/` through the deployment workflow. Give hashed assets long-lived immutable cache headers and `index.html` a revalidation policy; invalidate `/` and `/index.html` after each deployment. There is no blanket error-to-index rewrite, since the current app has no path-based router. Missing assets remain errors.
+The endpoint initially has no website files. Build React with its real public Entra/API/GA4 configuration, then upload `frontend/dist/` through the deployment workflow. Hashed assets use immutable caching and `index.html` uses revalidation. When CloudFront is enabled, invalidate `/` and `/index.html`. Missing assets remain errors; there is no blanket error-to-index rewrite.
 
-AWS account verification can restrict CloudFront creation even if its read API works; a successful static Terraform validation or plan does not prove deployment works. Read back the distribution status and check the actual HTTPS page and security headers after deployment.
+The account currently has a 10-execution Lambda concurrency limit. AWS requires a minimum 10-execution unreserved pool, so this function cannot reserve a smaller concurrency limit. At 128 MiB and a five-second timeout, small assignment traffic should remain inexpensive, but budgets are alerts rather than hard spending caps. Check the actual endpoint, asset responses, security headers and private S3 denial after deployment.
 
 On provider updates, generate signed hashes for both Windows AMD64 and Linux AMD64 with `terraform providers lock -platform=windows_amd64 -platform=linux_amd64` and commit the lockfile.

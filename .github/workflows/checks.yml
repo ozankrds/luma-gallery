@@ -23,7 +23,7 @@ jobs:
             backend/requirements*.txt
             worker/requirements.txt
       - run: python -m pip install -r backend/requirements-dev.txt -r worker/requirements.txt
-      - run: ruff check backend worker
+      - run: ruff check backend worker hosting
       - run: pytest -q
 
   frontend:
@@ -43,7 +43,7 @@ jobs:
       - run: npm run build
 
   terraform:
-    name: Terraform bootstrap validation (${{ matrix.stack }})
+    name: Terraform validation (${{ matrix.stack }})
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -54,6 +54,10 @@ jobs:
             directory: infra/bootstrap/gcp
           - stack: aws-frontend
             directory: infra/aws
+          - stack: gcp-application
+            directory: infra/gcp
+          - stack: gcp-api
+            directory: infra/gcp/api
     steps:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3

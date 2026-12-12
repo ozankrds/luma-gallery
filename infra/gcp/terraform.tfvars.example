@@ -1,0 +1,5 @@
+project_id      = "YOUR-PROJECT"
+region          = "us-central1"
+frontend_origin = "https://YOUR-DISTRIBUTION.cloudfront.net"
+# Set after creating the GA4 stream and securely initializing the vault secret.
+ga4_measurement_id = ""

@@ -87,6 +87,8 @@ Enforce the exact GitHub repository and trusted refs/environments in trust polic
 
 ## 4. AWS frontend and required Entra identity
 
+**Deadline adjustment:** CloudFront creation was attempted and rejected by AWS account verification on 2026-12-12. The default hosting path is now a small Python Lambda serving private S3 build files through its HTTPS function URL, using runtime IAM rather than stored credentials. The optional CloudFront configuration below can be enabled after verification. Use the actual `frontend_url` output for Entra redirects and Google CORS regardless of hosting mode.
+
 The `infra/aws` stack will define:
 
 - A private S3 bucket for the built React frontend, with Block Public Access enabled, bucket-owner-enforced ownership and server-side encryption.
@@ -100,7 +102,7 @@ GitHub Actions will use AWS OIDC role assumption, upload `frontend/dist/` to S3 
 The separate `infra/identity` stack will use the Microsoft Graph (`azuread`) provider to define the assignment's required two Entra application registrations:
 
 1. API registration: expose `api://API_CLIENT_ID/Photos.ReadWrite`, with access token version 2.
-2. SPA registration: single-tenant browser app using authorization code + PKCE, delegated permission to that scope, and redirect URLs for `http://localhost:5173` (and `http://127.0.0.1:5173` if used locally) and the deployed HTTPS CloudFront origin.
+2. SPA registration: single-tenant browser app using authorization code + PKCE, delegated permission to that scope, and redirect URLs for `http://localhost:5173` (and `http://127.0.0.1:5173` if used locally) and the deployed HTTPS AWS frontend origin.
 
 If organizational policy requires admin consent, the tenant administrator must grant it. Record the manual consent in the README. The API expects `aud` equal to the API client ID GUID, the tenant-specific v2 issuer, and `azp` equal to the SPA client ID. It does not use Microsoft Graph tokens.
 
@@ -126,7 +128,7 @@ The worker checks the actual object size, reservation size, MIME type and decode
 
 ## 6. Build, configure and deploy
 
-Application resources will be bootstrapped in stages to resolve dependencies: create the AWS frontend origin and Entra IDs, prepare Google APIs and registry, build and push the API image, then deploy runtime resources with that immutable image digest and the CloudFront origin in CORS. Finally build the frontend with the resulting API URL and upload it to S3 through the OIDC-authenticated pipeline. Do not deploy a placeholder container that silently lacks required configuration.
+Application resources will be bootstrapped in stages to resolve dependencies: create the AWS frontend origin and Entra IDs, prepare Google APIs and registry, build and push the API image, then deploy runtime resources with that immutable image digest and the AWS frontend origin in CORS. Finally build the frontend with the resulting API URL and upload it to S3 through the OIDC-authenticated pipeline. Do not deploy a placeholder container that silently lacks required configuration.
 
 API configuration is documented in `backend/.env.example`; these values are identifiers, not secrets. The API container is built with the repository root as its Docker build context:
 
@@ -156,7 +158,7 @@ Test sign-in in a fresh browser session; an unauthenticated `/api/photos` reques
 
 In GA4, allow analytics in the gallery, upload a new photo and inspect `upload_photo` in real-time/DebugView. Do not count a local console log as evidence of GA4 delivery. Browser privacy extensions and property settings can affect delivery.
 
-Run and link one PR Terraform plan and one main deployment. Capture genuine cost screenshots from AWS and Google Cloud and the Secret Manager page without revealing a secret value. Verify an unsigned request to the frontend's S3 origin is denied while CloudFront can serve the interface.
+Run and link one PR Terraform plan and one main deployment. Capture genuine cost screenshots from AWS and Google Cloud and the Secret Manager page without revealing a secret value. Verify an unsigned request to the frontend's S3 origin is denied while the Lambda HTTPS URL serves the interface.
 
 ## 8. Record and clean up
 
