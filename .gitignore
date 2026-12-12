@@ -18,3 +18,5 @@ credentials*.json
 service-account*.json
 .DS_Store
 coverage/
+infra/bootstrap/aws/backend.tf
+infra/bootstrap/aws/backend.hcl

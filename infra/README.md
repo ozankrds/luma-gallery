@@ -1,8 +1,8 @@
-# Infrastructure milestone (pending)
+# Infrastructure milestone (in progress)
 
-These directories reserve the structure for Terraform. They do not currently contain deployable Terraform and no cloud resources have been created.
+The first [AWS budget Terraform stack](bootstrap/aws/README.md) is implemented and has not been applied. Application infrastructure, the Google budget, shared remote state and deployment identities are still pending. No application hosting or budgets have been created.
 
-- `bootstrap/`: AWS and Google Cloud budget alerts first, private remote state, GitHub OIDC trust.
+- `bootstrap/aws/`: account-wide USD 5 budget first; temporary local bootstrap state followed by required GCS migration. Google budget, shared remote state and GitHub OIDC trust are next.
 - `aws/`: private S3 frontend bucket, CloudFront distribution, Origin Access Control, cache and security-header policies.
 - `gcp/`: APIs, IAM identities, registry, Firestore, private buckets, API, upload-event function, Secret Manager.
 - `identity/`: the assignment's required Entra app registrations and permissions, through the Microsoft Graph (`azuread`) provider. This does not provision Azure hosting resources.

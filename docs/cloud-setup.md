@@ -1,6 +1,6 @@
 # Cloud setup: the next milestone
 
-The application runs locally now. This document defines the deployment order; it is not a claim that Terraform or cloud deployment is complete. We will implement and execute the steps together using your account identifiers. Do not put passwords, service-account JSON keys or access tokens in this repository or chat.
+The application runs locally now. The first AWS budget stack is implemented under `infra/bootstrap/aws`, but has not been applied. This document defines the deployment order; it is not a claim that Terraform or cloud deployment is complete. We will execute the steps together using your account identifiers. Do not put passwords, service-account JSON keys or access tokens in this repository or chat.
 
 ## 1. Check account access and set budgets
 
@@ -22,18 +22,42 @@ Before creating application resources, apply a small Terraform budget bootstrap 
 
 Install Terraform, AWS CLI v2, Google Cloud CLI and Docker Desktop using their official installers. Node, Python and Git are needed for the application. Terraform, `aws`, `gcloud` and Docker must be verified as installed before deployment. Entra registration automation separately needs a Microsoft Graph authentication method supported by the `azuread` Terraform provider; Azure CLI is one option for that identity-only step, not an application hosting dependency.
 
-Authenticate locally using interactive user login; do not create long-lived service-account keys:
+For the standalone AWS account, root MFA and the initial `luma-bootstrap` console login are already set up. Authenticate using browser-based CLI login, without creating access keys. From a new PowerShell window in the repository root:
+
+```powershell
+./scripts/connect-aws.ps1
+```
+
+Select `luma-bootstrap` in the browser. This script configures `luma-login` for interactive authentication and `luma-terraform` with a standard `credential_process` that obtains temporary credentials through the CLI. It checks the signed-in user with STS. Passwords, access keys and MFA codes are not written to the repository or profile configuration. Complete this before configuring the [AWS budget stack](../infra/bootstrap/aws/README.md).
+
+The underlying AWS commands, if running them manually instead of the script, are:
+
+```powershell
+aws login --profile luma-login --region eu-central-1
+aws configure set credential_process "aws configure export-credentials --profile luma-login --format process" --profile luma-terraform
+aws configure set region eu-central-1 --profile luma-terraform
+aws sts get-caller-identity --profile luma-terraform
+```
+
+Do not run the credential-export subcommand on its own or copy its output into files/chat; Terraform reads its temporary credentials internally. If a session expires, rerun the login script. This interactive bootstrap is distinct from GitHub Actions, which will use OIDC.
+
+If using an existing organizational IAM Identity Center account instead, the alternative login flow is:
 
 ```powershell
 # If IAM Identity Center access has been configured:
 aws configure sso --profile luma
 aws sso login --profile luma
 aws sts get-caller-identity --profile luma
+```
+
+Google Cloud authentication comes next, after the AWS budget is verified:
+
+```powershell
 gcloud auth login
 gcloud auth application-default login
 ```
 
-An existing personal AWS account may not have IAM Identity Center configured. Choose an available supported short-lived login method before running these example AWS SSO commands; do not create root keys or a new organization just to match the example. Select the intended AWS profile and Google project explicitly once their identifiers are known. Verify the AWS caller account with STS before every first apply. Local user credentials are for bootstrap only. GitHub Actions will use OIDC federation.
+Do not create an AWS organization just to match the alternative SSO example. Select the intended AWS profile and Google project explicitly once their identifiers are known. Verify the AWS caller account with STS before every first apply. Local user credentials are for bootstrap only. GitHub Actions will use OIDC federation.
 
 ## 3. Terraform bootstrap and remote state
 
@@ -106,7 +130,7 @@ The last two settings enable an optional aggregate `thumbnail_generated` server 
 
 Set the public frontend build variables from `frontend/.env.example`, with `VITE_AUTH_MODE=entra`. No `VITE_` variable may contain a secret. GA4 measurement IDs, Entra application IDs and tenant IDs are public configuration. Build-time variables require a rebuild after any change.
 
-The cloud CI/CD workflow will run Terraform format/validation and remote-state plans on PRs, then build/deploy on main. AWS uses GitHub OIDC roles; Google Cloud uses GitHub OIDC through Workload Identity Federation. The current `checks.yml` only tests application code; cloud workflows must be added before submission.
+The cloud CI/CD workflow will run Terraform format/validation and remote-state plans on PRs, then build/deploy on main. AWS uses GitHub OIDC roles; Google Cloud uses GitHub OIDC through Workload Identity Federation. The current `checks.yml` tests application code and statically validates the AWS budget stack; authenticated plans and deployment workflows must be added before submission.
 
 ## 7. Verify the actual cloud behavior
 

@@ -1,0 +1,4 @@
+# Activate ONLY once the shared remote state bucket has been provisioned.
+terraform {
+  backend "gcs" {}
+}

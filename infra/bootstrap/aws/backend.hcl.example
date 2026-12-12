@@ -1,0 +1,3 @@
+# Copy to backend.hcl once the state bucket exists. No credentials go here.
+bucket = "your-private-terraform-state-bucket"
+prefix = "luma/bootstrap/aws-budget"

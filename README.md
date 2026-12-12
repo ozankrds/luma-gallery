@@ -2,7 +2,7 @@
 
 A private photo gallery built for an AWS + Google Cloud architecture assignment. Users upload photographs, browse generated thumbnails, rename photos and delete them. Photo records belong to the signed-in user.
 
-**Current milestone: working local application and Google Cloud adapters. Cloud resources have not been provisioned. Terraform, OIDC deployment workflows and cloud verification are the next milestone. This repository is not yet a completed assignment submission.**
+**Current milestone: working local application, Google Cloud adapters and the first AWS budget Terraform stack. The budget has not been applied and application cloud resources have not been provisioned. Remaining Terraform, OIDC deployment workflows and cloud verification are the next milestone. This repository is not yet a completed assignment submission.**
 
 ## Run locally on Windows
 
@@ -104,12 +104,12 @@ backend/app/               FastAPI, Entra JWT validation, SQLite/Firestore adapt
 backend/tests/             Upload, persistence, authorization and event-handler tests
 backend/Dockerfile         API container (build from the repository root)
 worker/                    Storage-event Cloud Run function and shared image processing
-infra/bootstrap/           Reserved for budget, remote state and OIDC bootstrap Terraform
+infra/bootstrap/aws/       First AWS budget stack; temporary bootstrap state then remote migration
 infra/aws/                 Reserved for S3 and CloudFront Terraform
 infra/gcp/                 Reserved for Google Cloud Terraform
 infra/identity/            Reserved for required Entra registrations (Microsoft Graph)
 .github/workflows/         Application checks; cloud plan/deploy workflows still pending
-scripts/                   Local development commands
+scripts/                   Local development commands and temporary AWS CLI login
 docs/                      Cloud setup sequence, security decisions and demo checklist
 ```
 
@@ -144,11 +144,13 @@ Local-only `/api/local/uploads/{id}` and `/api/local/files/{id}` replace signed 
 npm.cmd --prefix frontend run build
 ```
 
-GitHub Actions runs the application checks on pull requests and pushes to `main`. A production frontend build deliberately requires Entra/API configuration and will display a configuration error if these are absent. A successful compile is not evidence of a working cloud deployment.
+GitHub Actions runs the application checks plus AWS budget Terraform formatting/schema validation on pull requests and pushes to `main`. Authenticated Terraform plans and deployment still require the later OIDC setup. A production frontend build deliberately requires Entra/API configuration and will display a configuration error if these are absent. A successful compile is not evidence of a working cloud deployment.
 
 ## Cloud setup and deployment
 
 Follow [the cloud setup sequence](docs/cloud-setup.md). The first step is account access and **USD 5 budget alerts on AWS and Google Cloud**, before application infrastructure. Infrastructure will be created with Terraform, including Entra registrations where permissions allow it. Bootstrap state is migrated to a remote backend before regular plans and deployments.
+
+Start with the [AWS budget bootstrap](infra/bootstrap/aws/README.md). AWS CLI and Terraform must be installed; `scripts/connect-aws.ps1` opens a browser login as `luma-bootstrap` and configures temporary credentials for Terraform. Review a saved budget plan before applying. No cloud hosting is created by that stack.
 
 Container build, after Docker is installed:
 
@@ -178,7 +180,14 @@ Free compute does not mean free storage, network transfer or builds. [CloudFront
 
 ## Manual resources and bootstrap exceptions
 
-No cloud resources have been created yet. The intended unavoidable manual steps are provider account/subscription creation, billing/student-credit activation, access grants by the tenant administrator, and GA4 property/web stream/API-secret creation if GA4 is kept outside Terraform. Each actual exception, its reason and date must be recorded here during deployment. Budget/state/OIDC infrastructure will have Terraform definitions; the first local bootstrap state must be migrated to remote storage.
+No application resources or budgets have been created yet. The following initial account-access steps were performed manually before Terraform authentication was available:
+
+| Date | Manual step | Justification |
+|---|---|---|
+| 2026-12-12 | Root-account MFA setup by the account owner | Secures the initial owner login; the owner enrolls and retains the authenticator secret privately. |
+| 2026-12-12 | Create `luma-bootstrap`, assign its initial setup permissions and complete first sign-in/password reset | Provides the non-root identity needed to authenticate the first Terraform bootstrap. Its broad setup permissions must be removed or narrowed after deployment roles are ready; console credentials are never committed or managed in Terraform state. |
+
+Provider account creation, billing/student-credit activation and tenant administrator grants are manual prerequisites. GA4 property/web stream/API-secret creation and secret payload initialization may also require manual setup; record them when actually performed. Budget/state/OIDC resources will have Terraform definitions. The budget's initial ignored local bootstrap state must be migrated to remote storage once that storage exists; this migration has not happened yet. Account and application state remain separate from console passwords and MFA enrollment secrets.
 
 ## Submission evidence
 
