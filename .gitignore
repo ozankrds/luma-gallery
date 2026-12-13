@@ -26,5 +26,6 @@ infra/aws/backend.hcl
 infra/gcp/backend.hcl
 infra/gcp/api/backend.hcl
 infra/bootstrap/federation/backend.hcl
+infra/identity/backend.hcl
 .build/
 gha-creds-*.json
