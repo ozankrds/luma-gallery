@@ -1,6 +1,6 @@
 # Cloud setup: the next milestone
 
-AWS HTTPS hosting, Google Firestore/private storage and the real upload-event function are deployed. Both budget/bootstrap stacks were verified on 2026-12-12 and migrated to private versioned GCS remote state. GitHub OIDC PR planning and deployment on merge to main both passed; their actual runs are linked in README. A generated private upload successfully produced a thumbnail and updated Firestore. The production API image built successfully, ready for the required real identity configuration. Entra, the protected HTTP API, GA4 and the complete browser demo remain pending. The detailed steps below explain dependencies, not a claim that every remaining step is complete. Do not put passwords, service-account JSON keys or access tokens in this repository or chat.
+AWS HTTPS hosting, the protected Google API, Firestore/private storage and the real upload-event function are deployed. Both budget/bootstrap stacks were verified on 2026-12-12 and migrated to private versioned GCS remote state. On 2026-12-13 Terraform created the two required Entra registrations and service principals in the authorized university directory. PR #2's main deployment built the API, applied its runtime and rebuilt the frontend with real identity identifiers. API health, missing/invalid-token rejection and exact-origin CORS passed. GitHub OIDC plans and deployments are linked in README. Interactive browser consent/sign-in, its upload flow, GA4 and the recording remain pending. The detailed steps below explain dependencies, not a claim that every remaining step is complete. Do not put passwords, service-account JSON keys or access tokens in this repository or chat.
 
 ## 1. Check account access and set budgets
 
@@ -18,7 +18,7 @@ Deployment status on 2026-12-12: AWS CloudShell reported account verification pe
 
 Before creating application resources, apply a small Terraform budget bootstrap for an AWS account budget and a Google billing-account/project budget equivalent to USD 5 in the account currency. Google budget notifications can use billing administrators/users; AWS uses a nominated notification email. Verify delivery recipients. Budgets are alerts, not hard caps. Account creation and billing activation remain manual prerequisites.
 
-**Remaining guided setup:** obtain access to the required Entra tenant/app registrations, then configure GA4. AWS/Google CLI authentication, budgets, billing and the dedicated project have already been configured. The API intentionally waits for real Entra identifiers before deployment.
+**Remaining guided setup:** complete the first browser Microsoft consent/sign-in and upload test, then configure GA4. AWS/Google CLI authentication, budgets, the dedicated project, Entra registrations and the protected API are configured. The API runs with real Entra identifiers and no cloud development bypass.
 
 ## 2. Install and authenticate the CLIs
 
@@ -99,10 +99,10 @@ The `infra/aws` stack will define:
 
 GitHub Actions will use AWS OIDC role assumption, upload `frontend/dist/` to S3 with correct MIME/cache headers, and invalidate `/index.html` (and `/` where cached). AWS infrastructure remains Terraform-managed. Build/upload is application deployment, not a manual infrastructure exception. No persistent frontend deployment token is needed.
 
-The separate `infra/identity` stack will use the Microsoft Graph (`azuread`) provider to define the assignment's required two Entra application registrations:
+The separate `infra/identity` stack uses the Microsoft Graph (`azuread`) provider to define the assignment's required two Entra application registrations:
 
 1. API registration: expose `api://API_CLIENT_ID/Photos.ReadWrite`, with access token version 2.
-2. SPA registration: single-tenant browser app using authorization code + PKCE, delegated permission to that scope, and redirect URLs for `http://localhost:5173` (and `http://127.0.0.1:5173` if used locally) and the deployed HTTPS AWS frontend origin.
+2. SPA registration: single-tenant browser app using authorization code + PKCE, delegated permission to that scope, and redirect URLs for `http://localhost:5173/` and the deployed HTTPS AWS frontend origin with a trailing `/`, matching MSAL's callback configuration.
 
 If organizational policy requires admin consent, the tenant administrator must grant it. Record the manual consent in the README. The API expects `aud` equal to the API client ID GUID, the tenant-specific v2 issuer, and `azp` equal to the SPA client ID. It does not use Microsoft Graph tokens.
 
