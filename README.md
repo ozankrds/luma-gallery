@@ -2,7 +2,7 @@
 
 A private photo gallery built for an AWS + Google Cloud architecture assignment. Users upload photographs, browse generated thumbnails, rename photos and delete them. Photo records belong to the signed-in user.
 
-**Current milestone: the complete Microsoft sign-in and authenticated upload flow works across AWS and Google Cloud. A generated image uploaded through the signed-in browser produced a private 960 × 686 thumbnail, and the photo/session survived a refresh. The API rejects missing, invalid and forged tokens. Terraform, budgets, private remote state and OIDC PR-plan/merge deployments are verified. GA4, vault-secret initialization, cost screenshots and the recording remain pending. This repository is not yet a completed assignment submission.**
+**Current milestone: the complete Microsoft sign-in and authenticated upload flow works across AWS and Google Cloud. Private thumbnails, Firestore persistence, backend token validation, Terraform, budgets, remote state and OIDC deployments are verified. GA4 Realtime shows the browser's `upload_photo` and the function's `thumbnail_generated` event using its Secret Manager credential. Cost screenshots, the demo video and the contribution table still need to be added before submission.**
 
 Website: [Luma Gallery on AWS](https://xt2vqbmc46y255bgyblmasez7m0nssde.lambda-url.eu-central-1.on.aws/). Sign in with an account in the configured university tenant. [API health](https://luma-api-th5iicvf7a-uc.a.run.app/health) is public; all photo routes require a valid Entra token. Cloud deployment provides no development bypass.
 
@@ -198,6 +198,10 @@ The Entra bootstrap was completed on 2026-12-13 using the existing university di
 
 The account owner then completed Microsoft sign-in in the live browser. A generated 12 KB PNG was uploaded through the authenticated AWS interface as **First light**. The private GCS upload triggered the real worker and the browser loaded its 960 × 686 thumbnail. Refreshing restored the signed-in session and the Firestore-backed photo; the gallery showed one ready photo. This generated fixture remains as demo data. No access token or private signed URL was copied into the repository.
 
+Analytics was verified on 2026-12-13 after [PR #3](https://github.com/ozankrds/luma-gallery/pull/3) passed [checks and OIDC plans](https://github.com/ozankrds/luma-gallery/actions/runs/49113076115) and its merge triggered a [successful deployment](https://github.com/ozankrds/luma-gallery/actions/runs/49115551590). After allowing analytics, the authenticated browser uploaded another generated fixture as **Analytics demo**. The gallery reached two ready photos. GA4 Realtime displayed `upload_photo = 1` and `thumbnail_generated = 1`, confirming the frontend custom event and the worker's runtime use of the vault credential. Enhanced measurement remains disabled; the debug flag is enabled for the recording.
+
+![Actual GA4 Realtime events from the deployed gallery](docs/evidence/ga4-realtime.jpg)
+
 The following initial account-access steps were performed manually before Terraform authentication was available:
 
 | Date | Manual step | Justification |
@@ -207,19 +211,21 @@ The following initial account-access steps were performed manually before Terraf
 | 2026-12-12 | With the owner's explicit approval, disable billing on an unused existing Google project to free one billing-link quota slot | The billing account refused a sixth project link. The unused project and its data were retained; only its billing association was removed. The new Luma project and its billing link are managed by Terraform. |
 | 2026-12-12 | Set public GitHub Actions repository variables through GitHub's API | Supplies account/project IDs, OIDC identity names and the frontend origin to workflows. These are public identifiers, not cloud credentials. Terraform creates cloud trust; Actions obtains short-lived credentials at runtime. |
 | 2026-12-13 | University account sign-in through the official Azure CLI; configure public Entra identifier variables | The directory permits member app registration even though its admin-center page returned 401. Interactive user authentication bootstrapped Terraform's Microsoft Graph access. The five Luma identity resources were created with Terraform and stored in the private `luma/bootstrap/identity` state; no client secret or tenant-wide policy change was made. |
+| 2026-12-13 | Create the dedicated Luma Gallery GA4 account, property and web stream in Analytics | The Analytics UI handles the owner's service-term acceptance. Property `569523190`, stream `16540277532` and public measurement ID `G-5CQ5Y7751V` target the deployed AWS origin. Enhanced measurement and optional data sharing are disabled. |
+| 2026-12-13 | Owner creates the `luma-worker` Measurement Protocol credential and saves secret version 1 directly in Secret Manager | Terraform owns `ga4-api-secret`, its IAM and runtime reference. The owner initializes the payload outside Terraform so the credential does not enter state, source code or workflow settings. Enabled-version metadata and an in-memory GA4 debug-payload check were verified without saving the payload. |
 
-Provider account creation, billing/student-credit activation and tenant administrator grants are manual prerequisites. GA4 property/web stream/API-secret creation and secret payload initialization may also require manual setup; record them when actually performed. Budgets, state storage, application resources and OIDC trust have Terraform definitions. Google creates internal staging/build/Eventarc dependencies as part of the Terraform-managed function; they were not hand-created. Bootstrap initially used ignored local state only until its private backend existed; both initial bootstrap states have now been migrated. Console passwords and MFA enrollment secrets never enter application state.
+Provider account creation, billing/student-credit activation and tenant administrator grants are manual prerequisites. The table records the actual Analytics and secret-payload exceptions. Budgets, state storage, application resources and OIDC trust have Terraform definitions. Google creates internal staging/build/Eventarc dependencies as part of the Terraform-managed function; they were not hand-created. Bootstrap initially used ignored local state only until its private backend existed; both initial bootstrap states have now been migrated. Console passwords and MFA enrollment secrets never enter application state.
 
 ## Submission evidence
 
 - [x] Terraform-managed AWS/Google foundation, budget alerts and remote state verified.
 - [x] Entra sign-in and backend rejection of missing, invalid and forged tokens verified; record them in the video.
-- [x] Entra registrations and protected API deployed; live missing/invalid-token rejection verified. Browser sign-in evidence is still pending.
+- [x] Entra registrations and protected API deployed; live missing/invalid-token rejection and browser sign-in verified.
 - [x] Signed-in upload and Firestore persistence verified across refresh; cross-user isolation is covered by authorization tests.
 - [x] Real Storage → Eventarc → function → thumbnail flow verified with generated fixture; record the browser flow after sign-in setup.
 - [ ] Private buckets and secrets-vault access shown.
-- [ ] GA4 `upload_photo` visible in real-time/DebugView.
-- [x] OIDC PR plans and merge deployments linked, including the protected API. Final browser/GA4 demonstration remains pending.
+- [x] GA4 `upload_photo` and worker `thumbnail_generated` observed in Realtime; screenshot attached.
+- [x] OIDC PR plans and merge deployments linked, including the protected API and Analytics update.
 - [ ] Actual cost screenshots attached.
 - [ ] Demo video link added (maximum ten minutes).
 - [ ] Contributions filled in.

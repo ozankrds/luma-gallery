@@ -11,6 +11,10 @@ The browser's required custom event is `upload_photo`. It is sent only after suc
 
 The tag is not loaded inside a popup or on an OAuth callback carrying codes/tokens. Page locations exclude all queries/fragments and referrers contain only their origin. The Node tests cover these privacy boundaries.
 
+## Verified deployment
+
+On 2026-12-13 the dedicated property `569523190` / web stream `16540277532` was deployed using public measurement ID `G-5CQ5Y7751V`. The owner initialized enabled Secret Manager version 1 privately. After the successful merge deployment, a signed-in browser upload with analytics consent produced both `upload_photo = 1` and `thumbnail_generated = 1` in Realtime. [The actual screenshot](evidence/ga4-realtime.jpg) records this result. The generated **Analytics demo** photo remains in the gallery for recording. `GA4_DEBUG=true` enables demonstration inspection; disable it after the recording.
+
 Document the actual property/stream setup and owner-managed secret payload initialization as manual bootstrap exceptions after performing them. The existing GCP Terraform remains responsible for the private secret container, IAM and runtime configuration. Do not mark analytics complete until the frontend event is actually observed.
 
 References: [GA4 setup](https://support.google.com/analytics/answer/14183469), [Google tag configuration](https://developers.google.com/analytics/devguides/collection/ga4/reference/config), [Measurement Protocol](https://developers.google.com/analytics/devguides/collection/protocol/ga4/sending-events).
