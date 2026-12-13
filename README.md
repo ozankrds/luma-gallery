@@ -2,7 +2,7 @@
 
 A private photo gallery built for an AWS + Google Cloud architecture assignment. Users upload photographs, browse generated thumbnails, rename photos and delete them. Photo records belong to the signed-in user.
 
-**Current milestone: the complete Microsoft sign-in and authenticated upload flow works across AWS and Google Cloud. Private thumbnails, Firestore persistence, backend token validation, Terraform, budgets, remote state and OIDC deployments are verified. GA4 Realtime shows the browser's `upload_photo` and the function's `thumbnail_generated` event using its Secret Manager credential. Both providers' cost screenshots and the solo contribution are recorded. The demo video still needs to be added before submission; infrastructure cleanup follows the recording.**
+**Current milestone: the complete Microsoft sign-in and authenticated upload flow works across AWS and Google Cloud. Private thumbnails, Firestore persistence, backend token validation, Terraform, budgets, remote state and OIDC deployments are verified. GA4 Realtime shows the browser's `upload_photo` and the function's `thumbnail_generated` event using its Secret Manager credential. Both providers' cost screenshots, the solo contribution and the demo video link are recorded. Infrastructure cleanup remains pending.**
 
 Website: [Luma Gallery on AWS](https://xt2vqbmc46y255bgyblmasez7m0nssde.lambda-url.eu-central-1.on.aws/). Sign in with an account in the configured university tenant. [API health](https://luma-api-th5iicvf7a-uc.a.run.app/health) is public; all photo routes require a valid Entra token. Cloud deployment provides no development bypass.
 
@@ -233,14 +233,14 @@ Provider account creation, billing/student-credit activation and tenant administ
 - [x] GA4 `upload_photo` and worker `thumbnail_generated` observed in Realtime; screenshot attached.
 - [x] OIDC PR plans and merge deployments linked, including the protected API and Analytics update.
 - [x] Actual AWS and Google Cloud cost screenshots attached, with reporting-delay caveats.
-- [ ] Demo video link added (maximum ten minutes).
+- [x] Demo video link added.
 - [x] Solo project contribution recorded.
 - [ ] Environment destroyed after recording.
 
-**Demo video:** not recorded yet. Use [the demo checklist](docs/demo-checklist.md).
+**Demo video:** [Watch the Luma Gallery demo on YouTube](https://youtu.be/T3ak7kz6h08).
 
 | Member | Contribution |
 |---|---|
-| Ozan | Sole project member: chose the gallery and AWS/Google Cloud scope; set up account access and MFA; completed Microsoft sign-in, Analytics terms and private secret initialization; verified the running app. Implementation, Terraform, CI/CD and technical checks were developed with Codex assistance. Demo recording and final submission remain to be completed by Ozan. |
+| Ozan | Sole project member: chose the gallery and AWS/Google Cloud scope; set up account access and MFA; completed Microsoft sign-in, Analytics terms and private secret initialization; verified the running app; recorded and uploaded the demo video. Implementation, Terraform, CI/CD and technical checks were developed with Codex assistance. |
 
 See [security and operational notes](docs/security.md) for limitations and planned controls.
