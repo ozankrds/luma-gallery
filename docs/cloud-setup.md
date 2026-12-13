@@ -18,7 +18,7 @@ Deployment status on 2026-12-12: AWS CloudShell reported account verification pe
 
 Before creating application resources, apply a small Terraform budget bootstrap for an AWS account budget and a Google billing-account/project budget equivalent to USD 5 in the account currency. Google budget notifications can use billing administrators/users; AWS uses a nominated notification email. Verify delivery recipients. Budgets are alerts, not hard caps. Account creation and billing activation remain manual prerequisites.
 
-**Remaining guided setup:** complete the first browser Microsoft consent/sign-in and upload test, then configure GA4. AWS/Google CLI authentication, budgets, the dedicated project, Entra registrations and the protected API are configured. The API runs with real Entra identifiers and no cloud development bypass.
+**Remaining guided setup:** configure GA4 and securely initialize its vault secret, then collect cost screenshots and record the demo. The owner completed Microsoft sign-in; the generated First light image uploaded, processed and persisted across refresh in the live gallery. AWS/Google CLI authentication, budgets, the dedicated project, Entra registrations and the protected API are configured. The API runs with real Entra identifiers and no cloud development bypass. Follow `ga4-setup.md` for the analytics stage.
 
 ## 2. Install and authenticate the CLIs
 
