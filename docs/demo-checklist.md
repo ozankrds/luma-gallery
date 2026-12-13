@@ -16,4 +16,6 @@ Target 9 minutes, maximum 10. Complete cloud deployment and record real behavior
 
 Prepare the tabs, pipeline links and a non-sensitive test image before recording. GA4 can take time to display events, so test it in advance. Do not show tokens, secret payloads, Terraform state content or private account information.
 
+Verified evidence is already in the repository: [GA4 events](evidence/ga4-realtime.jpg), [AWS costs](evidence/aws-costs.jpg) and [Google Cloud costs](evidence/gcp-costs.jpg). Both generated demo photos are ready in the live gallery. Use [PR #3's successful plan](https://github.com/ozankrds/luma-gallery/actions/runs/49113076115) and [its successful merge deployment](https://github.com/ozankrds/luma-gallery/actions/runs/49115551590) for the pipeline demonstration. Refresh billing before recording: the AWS screenshot reports USD 0.00 but has no detailed usage data yet; Google reports TRY 0.00 net after savings. These are reported totals, not a promise of zero future cost.
+
 After recording, add the instructor-accessible video URL and real cost screenshots to the README. Destroy the application infrastructure after the recording, then handle retained artifacts and state deliberately.

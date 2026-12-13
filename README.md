@@ -2,7 +2,7 @@
 
 A private photo gallery built for an AWS + Google Cloud architecture assignment. Users upload photographs, browse generated thumbnails, rename photos and delete them. Photo records belong to the signed-in user.
 
-**Current milestone: the complete Microsoft sign-in and authenticated upload flow works across AWS and Google Cloud. Private thumbnails, Firestore persistence, backend token validation, Terraform, budgets, remote state and OIDC deployments are verified. GA4 Realtime shows the browser's `upload_photo` and the function's `thumbnail_generated` event using its Secret Manager credential. Cost screenshots, the demo video and the contribution table still need to be added before submission.**
+**Current milestone: the complete Microsoft sign-in and authenticated upload flow works across AWS and Google Cloud. Private thumbnails, Firestore persistence, backend token validation, Terraform, budgets, remote state and OIDC deployments are verified. GA4 Realtime shows the browser's `upload_photo` and the function's `thumbnail_generated` event using its Secret Manager credential. Both providers' cost screenshots and the solo contribution are recorded. The demo video still needs to be added before submission; infrastructure cleanup follows the recording.**
 
 Website: [Luma Gallery on AWS](https://xt2vqbmc46y255bgyblmasez7m0nssde.lambda-url.eu-central-1.on.aws/). Sign in with an account in the configured university tenant. [API health](https://luma-api-th5iicvf7a-uc.a.run.app/health) is public; all photo routes require a valid Entra token. Cloud deployment provides no development bypass.
 
@@ -168,7 +168,7 @@ Do not run `gcloud run deploy`, create storage buckets in the console, or manual
 
 ## Cost estimate and actual costs
 
-Planning allowance: **USD 0–5 for a short, low-traffic classroom demo**, subject to region, credits, free-tier eligibility and actual usage. This is a target, not a measured bill or guarantee. Budget alerts and small private state storage are active; actual cost screenshots are still pending billing data and the running application.
+Planning allowance: **USD 0–5 for a short, low-traffic classroom demo**, subject to region, credits, free-tier eligibility and actual usage. This is a target, not a measured bill or guarantee. Budget alerts and small private state storage are active; the actual console screenshots below record the reported costs at capture time.
 
 | Item | Planned cost control |
 |---|---|
@@ -182,7 +182,13 @@ Planning allowance: **USD 0–5 for a short, low-traffic classroom demo**, subje
 
 Free compute does not mean free storage, network transfer or builds. [Lambda pricing](https://aws.amazon.com/lambda/pricing/), [S3 pricing](https://aws.amazon.com/s3/pricing/), [Cloud Run pricing](https://cloud.google.com/run/pricing), [Firestore pricing](https://cloud.google.com/firestore/pricing), [Storage pricing](https://cloud.google.com/storage/pricing), and [Eventarc pricing](https://cloud.google.com/eventarc/pricing) are the sources to use when selecting regions. AWS account age and offer eligibility affect available credits; do not assume the existing account has a new-account offer.
 
-**Actual cost screenshot: pending deployment and billing data.** Add an authentic screenshot from each provider after the demo; do not substitute an estimate. Budget alerts notify; they are not an immediate spending cap. Destroy the app stacks after recording, then deliberately clean up bootstrap storage and retained artifacts once no state is needed.
+**Actual costs observed on 2026-12-13:** the Google Cloud Billing report, filtered to project number `414491166573` only, displayed **TRY 0.00 net cost** for December 1–13, including TRY 0.01 of savings. Reported Cloud Run usage was TRY 0.01 before those savings. AWS Bills displayed **USD 0.00 estimated grand total** for December 1–31, refreshed at 16:45 GMT+3, with **no detailed usage data available yet**. AWS also identified the account as using its free plan, with costs covered by credits. The owner used root sign-in only to read this bill because IAM billing access was disabled; no permissions or plan were changed.
+
+These are delayed billing reports rounded to the displayed precision, not a guarantee that all recent usage is posted or that future usage is free. Refresh both providers' reports for the recording. Budget alerts notify; they are not an immediate spending cap. Destroy the app stacks after recording, then deliberately clean up bootstrap storage and retained artifacts once no state is needed.
+
+![Actual AWS Bills page showing its estimated total and missing usage details](docs/evidence/aws-costs.jpg)
+
+![Actual Google Cloud Billing report filtered to Luma Gallery](docs/evidence/gcp-costs.jpg)
 
 ## Manual resources and bootstrap exceptions
 
@@ -223,18 +229,18 @@ Provider account creation, billing/student-credit activation and tenant administ
 - [x] Entra registrations and protected API deployed; live missing/invalid-token rejection and browser sign-in verified.
 - [x] Signed-in upload and Firestore persistence verified across refresh; cross-user isolation is covered by authorization tests.
 - [x] Real Storage → Eventarc → function → thumbnail flow verified with generated fixture; record the browser flow after sign-in setup.
-- [ ] Private buckets and secrets-vault access shown.
+- [ ] Private buckets and runtime secrets-vault access shown in the recording.
 - [x] GA4 `upload_photo` and worker `thumbnail_generated` observed in Realtime; screenshot attached.
 - [x] OIDC PR plans and merge deployments linked, including the protected API and Analytics update.
-- [ ] Actual cost screenshots attached.
+- [x] Actual AWS and Google Cloud cost screenshots attached, with reporting-delay caveats.
 - [ ] Demo video link added (maximum ten minutes).
-- [ ] Contributions filled in.
+- [x] Solo project contribution recorded.
 - [ ] Environment destroyed after recording.
 
 **Demo video:** not recorded yet. Use [the demo checklist](docs/demo-checklist.md).
 
 | Member | Contribution |
 |---|---|
-| Ozan | To be filled with actual implementation, cloud setup, testing and recording contributions |
+| Ozan | Sole project member: chose the gallery and AWS/Google Cloud scope; set up account access and MFA; completed Microsoft sign-in, Analytics terms and private secret initialization; verified the running app. Implementation, Terraform, CI/CD and technical checks were developed with Codex assistance. Demo recording and final submission remain to be completed by Ozan. |
 
 See [security and operational notes](docs/security.md) for limitations and planned controls.
