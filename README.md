@@ -111,7 +111,7 @@ hosting/                   AWS Lambda static-file handler and tests
 infra/aws/                 Private S3, HTTPS Lambda hosting and optional CloudFront
 infra/gcp/                 Google application foundation and upload-event function
 infra/gcp/api/             Cloud Run API, deployed after Entra and image configuration
-infra/identity/            Reserved for required Entra registrations (Microsoft Graph)
+infra/identity/            Required Entra API/SPA registrations (Microsoft Graph)
 .github/workflows/         Application checks; cloud plan/deploy workflows still pending
 scripts/                   Local development commands and temporary AWS CLI login
 docs/                      Cloud setup sequence, security decisions and demo checklist
@@ -148,7 +148,7 @@ Local-only `/api/local/uploads/{id}` and `/api/local/files/{id}` replace signed 
 npm.cmd --prefix frontend run build
 ```
 
-GitHub Actions runs 37 application/deployment tests, the frontend build and static validation of six Terraform roots. The [cloud workflow](.github/workflows/cloud.yml) calls those checks before authenticated application plans on trusted PRs and deployment on `main`, using separate OIDC identities on both providers. Cloud jobs are enabled after the [federation bootstrap](infra/bootstrap/federation/README.md). A production frontend build requires Entra/API configuration and disables sign-in if these are absent. A successful compile is not evidence of a working signed-in cloud application.
+GitHub Actions runs 37 application/deployment tests, the frontend build and static validation of seven Terraform roots. The [cloud workflow](.github/workflows/cloud.yml) calls those checks before authenticated application plans on trusted PRs and deployment on `main`, using separate OIDC identities on both providers. Cloud jobs are enabled after the [federation bootstrap](infra/bootstrap/federation/README.md). A production frontend build requires Entra/API configuration and disables sign-in if these are absent. A successful compile is not evidence of a working signed-in cloud application.
 
 ## Cloud setup and deployment
 

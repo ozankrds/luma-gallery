@@ -58,6 +58,8 @@ jobs:
             directory: infra/gcp/api
           - stack: federation
             directory: infra/bootstrap/federation
+          - stack: identity
+            directory: infra/identity
     steps:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3

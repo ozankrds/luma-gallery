@@ -15,7 +15,7 @@ async function client() {
   if (configurationError) throw new Error(configurationError);
   if (!instance) {
     instance = new PublicClientApplication({
-      auth: { clientId, authority: `https://login.microsoftonline.com/${tenant}`, redirectUri: window.location.origin },
+      auth: { clientId, authority: `https://login.microsoftonline.com/${tenant}`, redirectUri: `${window.location.origin}/` },
       cache: { cacheLocation: 'sessionStorage' },
     });
     initialization = instance.initialize();
@@ -39,7 +39,7 @@ export async function signIn() {
 
 export async function signOut() {
   const auth = await client();
-  await auth.logoutPopup({ account: auth.getAllAccounts()[0], mainWindowRedirectUri: window.location.origin });
+  await auth.logoutPopup({ account: auth.getAllAccounts()[0], mainWindowRedirectUri: `${window.location.origin}/` });
 }
 
 export async function accessToken() {
