@@ -23,6 +23,7 @@ env:
   LUMA_API_CLIENT_ID: ${{ vars.ENTRA_API_CLIENT_ID }}
   LUMA_SPA_CLIENT_ID: ${{ vars.ENTRA_SPA_CLIENT_ID }}
   LUMA_GA4_MEASUREMENT_ID: ${{ vars.GA4_MEASUREMENT_ID }}
+  LUMA_GA4_DEBUG: ${{ vars.GA4_DEBUG }}
 
 jobs:
   checks:

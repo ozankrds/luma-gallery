@@ -1,13 +1,19 @@
+import { safeAnalyticsContext } from './analytics-context';
+
 const measurementId = import.meta.env.VITE_GA4_MEASUREMENT_ID;
 let enabled = false;
 
 export function enableAnalytics() {
   if (!measurementId || enabled) return;
+  const context = safeAnalyticsContext({
+    href: window.location.href, referrer: document.referrer, hasOpener: Boolean(window.opener),
+  });
+  if (!context) return;
   enabled = true;
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () { window.dataLayer.push(arguments); };
   window.gtag('js', new Date());
-  window.gtag('config', measurementId, { send_page_view: true, allow_google_signals: false });
+  window.gtag('config', measurementId, { send_page_view: true, allow_google_signals: false, ...context });
   const script = document.createElement('script');
   script.async = true;
   script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;

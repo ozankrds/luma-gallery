@@ -93,7 +93,8 @@ def main(mode):
                         "VITE_ENTRA_TENANT_ID": os.environ.get("LUMA_TENANT_ID", ""),
                         "VITE_ENTRA_API_CLIENT_ID": os.environ.get("LUMA_API_CLIENT_ID", ""),
                         "VITE_ENTRA_SPA_CLIENT_ID": os.environ.get("LUMA_SPA_CLIENT_ID", ""),
-                        "VITE_GA4_MEASUREMENT_ID": analytics}
+                        "VITE_GA4_MEASUREMENT_ID": analytics,
+                        "VITE_GA4_DEBUG": os.environ.get("LUMA_GA4_DEBUG") or "false"}
         run("npm", "--prefix", "frontend", "ci")
         run("npm", "--prefix", "frontend", "run", "build", env=frontend_env)
         website_bucket = f"s3://luma-gallery-{required('AWS_ACCOUNT_ID')}-frontend"

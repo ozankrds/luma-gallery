@@ -2,9 +2,9 @@
 
 A private photo gallery built for an AWS + Google Cloud architecture assignment. Users upload photographs, browse generated thumbnails, rename photos and delete them. Photo records belong to the signed-in user.
 
-**Current milestone: AWS HTTPS hosting, the Google API/database/private storage/event function and the required Entra app registrations are deployed. The cloud API returns 401 for missing or invalid tokens, exact-origin CORS is verified, and the frontend contains the real Entra/API configuration. A generated upload triggered thumbnail processing and updated Firestore. Both budget alerts, private remote state and OIDC PR-plan/merge deployments are verified. Interactive Entra consent/sign-in and the browser upload flow still need verification; GA4, cost screenshots and the recording remain pending. This repository is not yet a completed assignment submission.**
+**Current milestone: the complete Microsoft sign-in and authenticated upload flow works across AWS and Google Cloud. A generated image uploaded through the signed-in browser produced a private 960 × 686 thumbnail, and the photo/session survived a refresh. The API rejects missing, invalid and forged tokens. Terraform, budgets, private remote state and OIDC PR-plan/merge deployments are verified. GA4, vault-secret initialization, cost screenshots and the recording remain pending. This repository is not yet a completed assignment submission.**
 
-Website: [Luma Gallery on AWS](https://xt2vqbmc46y255bgyblmasez7m0nssde.lambda-url.eu-central-1.on.aws/). The interface is configured for university Microsoft sign-in. [API health](https://luma-api-th5iicvf7a-uc.a.run.app/health) is public; all photo routes require a valid Entra token. The first browser consent/sign-in and authenticated upload still need verification. Cloud deployment provides no development bypass.
+Website: [Luma Gallery on AWS](https://xt2vqbmc46y255bgyblmasez7m0nssde.lambda-url.eu-central-1.on.aws/). Sign in with an account in the configured university tenant. [API health](https://luma-api-th5iicvf7a-uc.a.run.app/health) is public; all photo routes require a valid Entra token. Cloud deployment provides no development bypass.
 
 ## Run locally on Windows
 
@@ -127,6 +127,7 @@ docs/                      Cloud setup sequence, security decisions and demo che
 - Cloud API authorization uses tenant-specific Entra **v2 access tokens**, delegated `Photos.ReadWrite`, and the approved SPA client. ID tokens are rejected by audience/scope checks.
 - Signed image links expire after ten minutes. Anyone holding a valid signed URL can use it until it expires; never publish these links.
 - GA4 loads only after the visitor permits analytics. `upload_photo` includes file type and a size category, without photo titles, filenames, account identifiers or image data.
+- Analytics skips login popups and OAuth callbacks, strips page queries/fragments and reduces referrers to their origin. The dedicated GA4 stream must have Enhanced measurement off to avoid automatic signed-link collection; see [GA4 setup](docs/ga4-setup.md).
 
 ## API
 
@@ -144,11 +145,12 @@ Local-only `/api/local/uploads/{id}` and `/api/local/files/{id}` replace signed 
 
 ```powershell
 ./.venv/Scripts/python.exe -m pytest -q
-./.venv/Scripts/python.exe -m ruff check backend worker
+./.venv/Scripts/python.exe -m ruff check backend worker hosting scripts/cloud-ci.py
+npm.cmd --prefix frontend test
 npm.cmd --prefix frontend run build
 ```
 
-GitHub Actions runs 37 application/deployment tests, the frontend build and static validation of seven Terraform roots. The [cloud workflow](.github/workflows/cloud.yml) calls those checks before authenticated application plans on trusted PRs and deployment on `main`, using separate OIDC identities on both providers. Cloud jobs are enabled after the [federation bootstrap](infra/bootstrap/federation/README.md). A production frontend build requires Entra/API configuration and disables sign-in if these are absent. A successful compile is not evidence of a working signed-in cloud application.
+GitHub Actions runs 37 Python application/deployment tests, six frontend privacy tests, the frontend build and static validation of seven Terraform roots. The [cloud workflow](.github/workflows/cloud.yml) calls those checks before authenticated application plans on trusted PRs and deployment on `main`, using separate OIDC identities on both providers. Cloud jobs are enabled after the [federation bootstrap](infra/bootstrap/federation/README.md). A production frontend build requires Entra/API configuration and disables sign-in if these are absent. A successful compile is not evidence of a working signed-in cloud application.
 
 ## Cloud setup and deployment
 
@@ -192,7 +194,9 @@ Application state uses separate `luma/application/aws` and `luma/application/gcp
 
 Pipeline evidence: [PR #1](https://github.com/ozankrds/luma-gallery/pull/1), its [successful OIDC Terraform plans](https://github.com/ozankrds/luma-gallery/actions/runs/49025463104), and the [successful deployment triggered by its merge](https://github.com/ozankrds/luma-gallery/actions/runs/49025702641). The jobs authenticated to both clouds without stored cloud keys. The API stage was explicitly deferred because Entra IDs are not configured; repeat the complete flow after Entra and GA4 setup. The production API container has also built successfully in Cloud Build and is stored by immutable digest in the private registry.
 
-The Entra bootstrap was completed on 2026-12-13 using the existing university directory's permitted member app-registration policy. Terraform created only the two Luma registrations, their service principals and API identifier URI; optional administrator pre-authorization stayed disabled. A post-apply plan reported no changes, and Graph reads verified the v2 API scope and exact SPA callbacks. [PR #2](https://github.com/ozankrds/luma-gallery/pull/2) passed its [checks and OIDC plans](https://github.com/ozankrds/luma-gallery/actions/runs/49110311829). Its [successful main deployment](https://github.com/ozankrds/luma-gallery/actions/runs/49110521743) built the immutable API image, applied both API runtime resources and rebuilt the frontend with the real identifiers. Live checks confirmed cloud-mode health 200, missing-token 401, invalid-token 401, trusted-origin CORS and rejection of another origin. This is distinct from the still-pending interactive consent/sign-in test.
+The Entra bootstrap was completed on 2026-12-13 using the existing university directory's permitted member app-registration policy. Terraform created only the two Luma registrations, their service principals and API identifier URI; optional administrator pre-authorization stayed disabled. A post-apply plan reported no changes, and Graph reads verified the v2 API scope and exact SPA callbacks. [PR #2](https://github.com/ozankrds/luma-gallery/pull/2) passed its [checks and OIDC plans](https://github.com/ozankrds/luma-gallery/actions/runs/49110311829). Its [successful main deployment](https://github.com/ozankrds/luma-gallery/actions/runs/49110521743) built the immutable API image, applied both API runtime resources and rebuilt the frontend with the real identifiers. Live checks confirmed cloud-mode health 200, missing-token 401, invalid-token 401, forged-signature 401, trusted-origin CORS and rejection of another origin.
+
+The account owner then completed Microsoft sign-in in the live browser. A generated 12 KB PNG was uploaded through the authenticated AWS interface as **First light**. The private GCS upload triggered the real worker and the browser loaded its 960 × 686 thumbnail. Refreshing restored the signed-in session and the Firestore-backed photo; the gallery showed one ready photo. This generated fixture remains as demo data. No access token or private signed URL was copied into the repository.
 
 The following initial account-access steps were performed manually before Terraform authentication was available:
 
@@ -209,9 +213,9 @@ Provider account creation, billing/student-credit activation and tenant administ
 ## Submission evidence
 
 - [x] Terraform-managed AWS/Google foundation, budget alerts and remote state verified.
-- [ ] Entra sign-in and backend rejection of invalid tokens shown.
+- [x] Entra sign-in and backend rejection of missing, invalid and forged tokens verified; record them in the video.
 - [x] Entra registrations and protected API deployed; live missing/invalid-token rejection verified. Browser sign-in evidence is still pending.
-- [ ] Firestore persistence and per-user ownership shown.
+- [x] Signed-in upload and Firestore persistence verified across refresh; cross-user isolation is covered by authorization tests.
 - [x] Real Storage → Eventarc → function → thumbnail flow verified with generated fixture; record the browser flow after sign-in setup.
 - [ ] Private buckets and secrets-vault access shown.
 - [ ] GA4 `upload_photo` visible in real-time/DebugView.
