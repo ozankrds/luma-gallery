@@ -1,0 +1,46 @@
+{
+  "verified_on": "2026-12-15",
+  "timezone": "Europe/Istanbul",
+  "project": "luma-gallery",
+  "terraform_deletions": {
+    "aws_application": 17,
+    "google_api": 2,
+    "google_application": 52,
+    "github_cloud_federation": 39,
+    "google_bootstrap": 10
+  },
+  "aws": {
+    "account_id": "099705790861",
+    "deployment_region": "eu-central-1",
+    "lambda_functions_in_deployment_region": [],
+    "s3_buckets": [],
+    "cloudfront_distributions": 0,
+    "luma_iam_roles": [],
+    "luma_lambda_log_groups_in_deployment_region": [],
+    "ec2_instances_in_deployment_region": [],
+    "active_nat_gateways_in_deployment_region": [],
+    "ebs_volumes_in_deployment_region": [],
+    "elastic_ip_allocations_in_deployment_region": []
+  },
+  "google": {
+    "project_id": "luma-gallery-ozankrds-2026",
+    "project_number": "414491166573",
+    "lifecycle_state": "DELETE_REQUESTED",
+    "billing_enabled": false,
+    "billing_account_name": ""
+  },
+  "github": {
+    "repository": "ozankrds/luma-gallery",
+    "cloud_workflow": "disabled_manually",
+    "CLOUD_READY": "false"
+  },
+  "retained": [
+    "GitHub source, infrastructure code, screenshots and demo link",
+    "YouTube demo video",
+    "Private local Terraform state backups excluded from Git",
+    "Free AWS budget and account login",
+    "Microsoft Entra application registrations",
+    "GA4 reporting property"
+  ],
+  "note": "Billing reports can still post previously accrued usage after teardown. Unrelated projects were not modified."
+}

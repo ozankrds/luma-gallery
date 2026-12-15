@@ -2,9 +2,9 @@
 
 A private photo gallery built for an AWS + Google Cloud architecture assignment. Users upload photographs, browse generated thumbnails, rename photos and delete them. Photo records belong to the signed-in user.
 
-**Current milestone: the complete Microsoft sign-in and authenticated upload flow works across AWS and Google Cloud. Private thumbnails, Firestore persistence, backend token validation, Terraform, budgets, remote state and OIDC deployments are verified. GA4 Realtime shows the browser's `upload_photo` and the function's `thumbnail_generated` event using its Secret Manager credential. Both providers' cost screenshots, the solo contribution and the demo video link are recorded. Infrastructure cleanup remains pending.**
+**Deployment retired on 2026-12-15 after recording the demo.** The Microsoft sign-in, private uploads/thumbnails, Firestore persistence, token validation, GA4 events, Terraform and OIDC deployment flow were verified before teardown. AWS and Google Cloud application resources have now been removed, and the dedicated Google project has billing disabled and deletion requested. The repository, cost screenshots and [demo video](https://youtu.be/T3ak7kz6h08) remain available for assessment.
 
-Website: [Luma Gallery on AWS](https://xt2vqbmc46y255bgyblmasez7m0nssde.lambda-url.eu-central-1.on.aws/). Sign in with an account in the configured university tenant. [API health](https://luma-api-th5iicvf7a-uc.a.run.app/health) is public; all photo routes require a valid Entra token. Cloud deployment provides no development bypass.
+Former deployment endpoints (now offline): [AWS frontend](https://xt2vqbmc46y255bgyblmasez7m0nssde.lambda-url.eu-central-1.on.aws/) and [Google API health](https://luma-api-th5iicvf7a-uc.a.run.app/health). Use the demo video to see the running environment, or follow the setup guide to recreate it. The deployed API required valid Entra tokens for all photo routes and provided no development bypass.
 
 ## Run locally on Windows
 
@@ -235,9 +235,17 @@ Provider account creation, billing/student-credit activation and tenant administ
 - [x] Actual AWS and Google Cloud cost screenshots attached, with reporting-delay caveats.
 - [x] Demo video link added.
 - [x] Solo project contribution recorded.
-- [ ] Environment destroyed after recording.
+- [x] AWS/Google application infrastructure destroyed after recording; Google project billing disabled and project deletion requested on 2026-12-15.
 
 **Demo video:** [Watch the Luma Gallery demo on YouTube](https://youtu.be/T3ak7kz6h08).
+
+## Completed cloud cleanup
+
+On 2026-12-15 the owner requested teardown to stop further project spending. GitHub's cloud workflow was disabled and `CLOUD_READY` set to `false` before removal, preventing a push from recreating the environment. Terraform applied reviewed deletion plans for the AWS application (17 resources), Google API (2), Google application (52), cross-cloud deployment federation (39), and Google bootstrap (10).
+
+The teardown removed hosting, uploaded originals and thumbnails, Firestore, the event function, build images, the secret and the remote state bucket. State was backed up privately outside Git before deleting its backend. Final Google bootstrap cleanup used an ignored local copy of its configuration/state with deliberate deletion guards relaxed only in that copy; the repository retains its normal safeguards. Google-managed staging resources are covered by deleting the dedicated project. Google reports `DELETE_REQUESTED` and `billingEnabled: false`.
+
+AWS API checks found no Lambda functions, S3 buckets, CloudFront distributions, or remaining Luma roles/log groups; checks in the deployment region also found no EC2 instances, NAT gateways, EBS volumes or Elastic IP allocations. The free AWS budget and account login remain, as do the Entra app registrations and GA4 reporting property. Other Google projects were not modified. Historical charges may still arrive after teardown. [Cleanup evidence](docs/evidence/cleanup-2026-12-15.json) records the verification results.
 
 | Member | Contribution |
 |---|---|
